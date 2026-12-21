@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<!-- MolSight v1.0 — FTIR Spectrum Viewer · Copyright © 2026 YC APP STUDIO (YU CHEN 陈聿). All rights reserved. -->
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="author" content="YC APP STUDIO · YU CHEN (陈聿)"><meta name="copyright" content="© 2026 YC APP STUDIO. All rights reserved.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c8402e">
+<meta name="description" content="MolSight — free in-browser FTIR spectrum viewer: OPUS/SPA/SPC/JCAMP/CSV import, baseline correction, overlay, peak picking with functional-group assignment, library search and FTIR imaging. Data never leaves your computer.">
+<meta property="og:type" content="website"><meta property="og:title" content="MolSight · FTIR Spectrum Viewer">
+<meta property="og:description" content="In-browser FTIR viewer: baseline, overlay, peak assignment, library search, imaging. By YC APP STUDIO.">
+<meta property="og:image" content="assets/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MolSight · FTIR Spectrum Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact lab-instrument software
+   IDEA: a printed spectrum plate from a lab notebook — ruled axes, ink traces, margin notes
+   PICTURE: the live spectrum canvas itself, large, at the top of the work area
+   COLOUR and TYPE: white plate, ink #10131a, carmine + prussian inks; Literata title, Inter UI
+   LAYOUT: control column left (spectra + tabs), plate right; stacks plot-first under 900px */
+:root{color-scheme:light dark;--page:light-dark(#efefed,#0c0e12);--bg:light-dark(#ffffff,#15181e);--ink:light-dark(#1b1b1b,#e8e8ea);--mut:light-dark(#6a6a6a,#9b9ea6);--line:light-dark(#dedede,#2c3038);--panel:light-dark(#f6f6f5,#1b1f26);--btn:light-dark(#f4f4f3,#232831);--car:light-dark(#c8402e,#ff6b5a);--pru:light-dark(#c8402e,#ff6b5a);--grid:light-dark(#efefef,#1f232b);--sel:light-dark(rgba(200,64,46,.10),rgba(255,107,90,.16));--coffee:light-dark(#f2675a,#f2675a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 Inter,-apple-system,"Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+header{background:var(--bg);padding:14px max(2vw,16px) 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}.hbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font:800 30px/1.05 Inter,-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mut);font-size:14px;flex:1 1 300px;background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--btn);border:1px solid var(--line);border-radius:8px;padding:7px 13px;min-height:38px;cursor:pointer}
+button:hover{border-color:#bdbdbd;background:light-dark(#ececeb,#2a3039)}button.pri{background:var(--pru);color:#fff;border-color:var(--pru);font-weight:500}button.pri:hover{background:light-dark(#b23624,#ff8273)}
+:root[data-theme=dark] button.pri{color:#0f1217}
+button[aria-pressed=true]{background:var(--pru);color:#fff;border-color:var(--pru);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--car);outline-offset:1px}
+input[type=number],input[type=text],select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-height:34px}
+select{background:var(--btn)}
+input[type=number]{width:78px}
+.app{display:grid;grid-template-columns:350px minmax(0,1fr);margin:16px max(2vw,16px);background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+aside{border-right:1px solid var(--line);background:var(--bg);padding:12px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:calc(100vh - 62px)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:600}
+.hd small{font-weight:400;color:var(--mut)}
+#list{display:flex;flex-direction:column;gap:6px}
+.sp{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 8px;display:grid;gap:5px;cursor:pointer}
+.sp.act{border-color:var(--pru);box-shadow:inset 3px 0 0 var(--pru)}
+.r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.r label{display:flex;align-items:center;gap:4px;color:var(--mut);font-size:12px}
+.sp .nm{flex:1;border:0;background:transparent;font-weight:500;padding:2px;min-height:26px}
+.sp input[type=color]{width:26px;height:26px;border:0;padding:0;background:none}
+.sp .x{min-height:26px;padding:0 8px}
+.sp input[type=range]{flex:1}
+.sp .num{width:72px;min-height:26px;padding:2px 4px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:6px 10px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--car);font-weight:600}
+.pane{display:none;flex-direction:column;gap:9px}.pane.on{display:flex}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row label{display:flex;align-items:center;gap:6px}
+.hint{color:var(--mut);font-size:12px;margin:0}
+.res{display:flex;flex-direction:column;gap:4px}
+.hit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+.hit.on{border-color:var(--car)}
+.hit b{font-weight:500}.hit small{color:var(--mut)}
+.bar{grid-column:1/-1;height:4px;background:var(--grid);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--car)}
+.main{display:flex;flex-direction:column;min-width:0}
+.tool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tool .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-weight:600;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip i{width:14px;height:4px;border-radius:2px;flex:none}
+.ro{margin-left:auto;font:12px/1.3 ui-monospace,Menlo,monospace;color:var(--mut);white-space:nowrap}
+.fig{position:relative;height:max(380px,calc(100vh - 290px));touch-action:none}
+.figrow.img{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.ipane{display:none;position:relative;height:max(380px,calc(100vh - 290px));border-right:1px solid var(--line);touch-action:none}
+.figrow.img .ipane{display:block}.ipane canvas{position:absolute;left:0;top:0;width:100%;height:calc(100% - 30px);cursor:crosshair}
+.iro{position:absolute;left:0;right:0;bottom:0;height:30px;padding:6px 12px;font:12px ui-monospace,Menlo,monospace;color:var(--mut);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bandrow input[type=number]{width:72px}.bl{min-width:72px;color:var(--mut);font-size:13px}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.drop{position:absolute;inset:10px;border:2px dashed var(--pru);border-radius:12px;display:none;align-items:center;justify-content:center;font-size:18px;background:var(--sel);pointer-events:none}
+.drop.on{display:flex}
+.below{padding:10px 14px 16px;border-top:1px solid var(--line)}
+.status{display:flex;gap:12px;align-items:center;padding:9px 16px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;background:var(--bg)}
+.empty{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--mut);pointer-events:none;padding:20px}.empty.on{display:flex}.empty img{width:min(240px,40%);margin-bottom:6px}.empty b{font:700 20px Inter,sans-serif;color:var(--mut)}
+.pill{border-radius:999px;padding:7px 16px;font-weight:600}.coffee{background:var(--coffee);border-color:var(--coffee);color:#fff;border-radius:999px;padding:7px 18px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:38px}.coffee:hover{background:#e5574a;border-color:#e5574a}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+.modal.on{display:flex}
+.mbox{background:var(--bg);border-radius:10px;padding:16px;max-width:min(920px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.mbox textarea{width:min(860px,80vw);height:50vh;font:12px ui-monospace,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.mbox img{max-width:100%;border:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10;max-width:90vw}
+#toast.on{opacity:1}
+a{color:var(--pru)}
+input[type=checkbox],input[type=range],input[type=radio]{accent-color:var(--pru)}
+.pop{position:absolute;z-index:3;width:min(330px,calc(100% - 16px));background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--car);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;font-size:13px;display:none}
+.pop.on{display:block}.pop h4{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;gap:8px}.pop ul{margin:4px 0 8px;padding-left:18px}.pop li{margin:2px 0}.pop .x{min-height:24px;padding:0 8px}.pop small{color:var(--mut)}
+#pkBody tr{cursor:pointer}#pkBody tr.on{background:var(--sel)}
+.brandbox{display:flex;align-items:center;gap:10px}.logo{width:64px;height:64px;flex:none}.brandbox{gap:12px;max-width:440px}
+.tag{display:block;margin-top:4px;font:400 14px/1.3 Inter,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--mut)}
+.ver{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 10px 3px;border-radius:999px;background:#b5402f;color:#fff;font:700 15px/1.2 Inter,-apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:0;position:relative;top:-3px}
+.brand{display:block;font:600 11px/1.2 Inter,sans-serif;letter-spacing:.04em;color:var(--car);margin-top:3px}
+.hsp{flex:1 1 0}.btnlink{display:inline-flex;align-items:center;min-height:34px;padding:6px 11px;border-radius:6px;text-decoration:none;font-weight:500}
+.tip{background:var(--car);color:#fff;border-color:var(--car)}:root[data-theme=dark] .tip{color:#0f1217}
+.help h3{font:600 15px/1.3 Inter,sans-serif;margin:14px 0 4px}.help ul{margin:0;padding-left:20px}.help li{margin:3px 0}.help{max-width:720px;font-size:14px}
+.qr{width:min(300px,70vw);border:0}.mail{font:600 16px ui-monospace,Menlo,monospace}
+.cform{display:flex;flex-direction:column;gap:8px;width:min(520px,80vw)}.cform textarea{height:140px;width:100%;font:14px Inter,sans-serif;padding:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px}
+.cr{padding:14px max(2vw,14px) 20px;border-top:1px solid var(--line);color:var(--mut);font-size:12px;text-align:center}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:900px){.figrow.img{grid-template-columns:minmax(0,1fr)}.ipane{height:60vh;border-right:0;border-bottom:1px solid var(--line)}.app{grid-template-columns:minmax(0,1fr)}aside{order:2;max-height:none;border-right:0;border-top:1px solid var(--line)}.main{order:1}.fig{height:62vh;min-height:320px}.ro{margin-left:0;width:100%}}
+@media(max-width:600px){h1{font-size:22px}table{font-size:12px}}
+</style></head><body>
+<header>
+ <div class="top">
+  <div class="brandbox"><img class="logo" alt="YC APP STUDIO" src="assets/logo.png"><div><h1>MolSight <span class="ver">v1.0</span></h1><span class="tag"><span>FTIR 谱图查看 · 基线校正 · 标峰与基团归属 · 谱库检索</span> · <span style="white-space:nowrap">© 2026 YC APP STUDIO</span></span></div></div>
+  <div class="sub">支持 Bruker OPUS (.0/.1…)、Thermo OMNIC .spa、Galactic .spc、JCAMP-DX (.jdx/.dx)、CSV/TXT/DPT。拖入文件即可叠加。</div>
+  <button class="pri" id="btnOpen">打开文件</button>
+  <input type="file" id="fileIn" multiple hidden>
+ </div>
+ <div class="hbar">
+  <button id="btnHelp">? 帮助</button>
+  <button id="btnDonate" class="coffee">☕ 打赏</button>
+  <a id="btnKofi" class="coffee" href="https://ko-fi.com/ycappstudio" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+  <button id="btnContact" class="pill">✉ 联系我</button>
+  <select id="selLang" aria-label="Language"><option value="zh">中文</option><option value="en">English</option></select>
+  <button id="btnClearAll">清空全部谱图</button>
+ </div>
+</header>
+<div class="app">
+<aside>
+  <div class="hd">谱图 <small id="nSpec"></small>
+    <span class="row"><button id="btnStack" title="自动错开叠放">堆叠</button><button id="btnNorm" title="当前视图内最大峰归一">归一</button><button id="btnReset" title="偏移=0, 倍率=1">复位</button></span></div>
+  <div id="list"></div>
+  <p class="hint">点击卡片=设为当前谱图。偏移=整体提高/降低；倍率=峰高缩放。也可用「移动谱图」模式在图上上下拖动（Shift+拖动=缩放峰高），或键盘 ↑↓ / + −。</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="pBase">基线</button>
+    <button role="tab" aria-selected="false" data-t="pPeak">标峰</button>
+    <button role="tab" aria-selected="false" data-t="pLib">谱库检索</button>
+    <button role="tab" aria-selected="false" data-t="pImg">成像</button>
+    <button role="tab" aria-selected="false" data-t="pExp">导出</button>
+  </div>
+
+  <section class="pane on" id="pBase">
+    <div class="row"><label>方法 <select id="blMode">
+      <option value="none">无</option><option value="als">自动 · ALS 非对称最小二乘</option>
+      <option value="rubber">自动 · Rubberband 凸包</option><option value="poly">自动 · 迭代多项式</option>
+      <option value="manual">手动 · 锚点</option></select></label></div>
+    <div class="row" id="rowAls"><label>平滑度 log λ <input type="range" id="blLam" min="2" max="9.5" step="0.1"></label><span id="blLamV" class="hint"></span>
+      <label>不对称 p <input type="range" id="blP" min="-3.5" max="-0.7" step="0.05"></label><span id="blPV" class="hint"></span></div>
+    <div class="row" id="rowPoly"><label>阶数 <select id="blOrd"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label></div>
+    <div id="rowMan" class="pane on" style="gap:7px">
+      <div class="row"><label>插值 <select id="blInterp"><option value="spline">三次样条</option><option value="linear">线性</option></select></label>
+        <button id="blAnchMode">进入锚点模式</button></div>
+      <div class="row"><button id="blClear">清除锚点</button></div>
+      <p class="hint">锚点模式：点击空白处加锚点（自动吸附谱线），拖动锚点可移动，单击锚点删除。</p>
+    </div>
+    <div class="row"><button id="blFromAuto" title="以当前 ALS 参数生成锚点，再手动拖动微调">由 ALS 生成可调锚点</button><label>点数 <input type="number" id="blNA" value="14" min="2" max="80"></label></div>
+    <div class="row"><label><input type="checkbox" id="blPrev" checked> 预览原始谱 + 基线</label></div>
+    <div class="row"><button id="blAll">把当前基线设置应用到全部谱图</button></div>
+  </section>
+
+  <section class="pane" id="pPeak">
+    <div class="row"><label>阈值 (显著度 %) <input type="number" id="pkThr" value="4" min="0.2" max="50" step="0.5"></label>
+      <label>最小间距 cm⁻¹ <input type="number" id="pkDist" value="12" min="1" step="1"></label></div>
+    <div class="row"><label><input type="checkbox" id="pkSmooth" checked> 检测前平滑</label><label>最多 <input type="number" id="pkMax" value="30" min="1" max="100"></label></div>
+    <div class="row"><button class="pri" id="pkAuto">自动标峰 (当前谱, 视图范围)</button><button id="pkAutoAll">全部谱图</button></div>
+    <div class="row"><button id="pkMode">手动标峰模式</button><button id="pkClear">清除当前谱</button><button id="pkClearAll">清除全部</button></div>
+    <div class="row"><label><input type="checkbox" id="pkShow" checked> 图上显示峰位标签</label></div>
+    <p class="hint">手动模式：点击谱线附近自动吸附到局部峰顶；单击已有峰位删除。峰表在图下方，含官能团参考归属。</p>
+  </section>
+
+  <section class="pane" id="pLib">
+    <div class="hd">内置化合物库 <small>峰位匹配 · <span id="libN"></span> 种</small></div>
+    <div class="row"><label>容差 ± <input type="number" id="libTol" value="12" min="2" max="60"> cm⁻¹</label><button class="pri" id="libGo">检索当前谱</button></div>
+    <p class="hint">用当前谱的峰位（没有则先自动标峰）比对库中特征峰。点击结果可在图上叠加参考峰位。</p>
+    <div class="res" id="libRes"></div>
+    <div id="libDet" class="hint"></div>
+    <div class="hd" style="margin-top:6px">自建谱库 <small>全谱相关 · <span id="uN">0</span> 条</small></div>
+    <div class="row"><input type="text" id="uName" placeholder="名称(默认谱图名)" style="flex:1"><button id="uAdd">加入当前谱</button></div>
+    <div class="row"><button id="uImp">批量导入参考谱文件</button><input type="file" id="uImpIn" multiple hidden>
+      <label>算法 <select id="uMeth"><option value="r">相关系数</option><option value="d">一阶导数相关</option></select></label></div>
+    <div class="row"><label><input type="checkbox" id="uView"> 仅比对当前视图范围</label><button class="pri" id="uGo">检索</button></div>
+    <div class="res" id="uRes"></div>
+    <div class="row"><button id="uExp">导出库 JSON</button><button id="uImpJ">导入库 JSON</button><input type="file" id="uImpJIn" accept=".json" hidden><button id="uClr">清空</button></div>
+    <div class="hd" style="margin-top:6px">在线数据库</div>
+    <div class="row"><input type="text" id="qName" placeholder="化合物英文名" style="flex:1"></div>
+    <div class="row" id="links"></div>
+  </section>
+
+  <section class="pane" id="pImg">
+    <div class="row"><button class="pri" id="imImp">导入成像数据</button><input type="file" id="imIn" multiple hidden></div>
+    <p class="hint">支持：① 宽表 CSV/TXT：首行 x, y[, z], 波数1, 波数2…，每行一个像素；② 长表：x, y[, z], wavenumber, intensity；③ ENVI 高光谱：.hdr 与数据文件一起选中；④ 多个单点光谱文件，文件名含坐标（如 P_x10_y25.spa）。</p>
+    <div id="imInfo" class="hint"></div>
+    <div class="row"><label>成像方式 <select id="imMode">
+      <option value="area">峰面积</option><option value="height">峰高</option><option value="ratio">峰面积比 (波段1 / 波段2)</option><option value="corr">与当前谱相关度</option><option value="rgb">RGB 三波段合成</option><option value="km">K-means 组分聚类</option></select></label></div>
+    <div class="row bandrow" id="b1r"><span class="bl">波段 1 / R</span><input type="number" id="b1a" value="1760" step="any"><span>–</span><input type="number" id="b1b" value="1700" step="any"><button data-b="1">用当前视图</button></div>
+    <div class="row bandrow" id="b2r"><span class="bl">波段 2 / G</span><input type="number" id="b2a" value="1280" step="any"><span>–</span><input type="number" id="b2b" value="1230" step="any"><button data-b="2">用当前视图</button></div>
+    <div class="row bandrow" id="b3r"><span class="bl">波段 3 / B</span><input type="number" id="b3a" value="1120" step="any"><span>–</span><input type="number" id="b3b" value="1000" step="any"><button data-b="3">用当前视图</button></div>
+    <div class="row" id="kRow"><label>组分数 K <input type="number" id="imK" value="3" min="2" max="8"></label><span class="hint">按光谱形状聚类，组分平均谱会加入谱图列表</span></div>
+    <div class="row"><label><input type="checkbox" id="imBase" checked> 波段两端线性基线</label></div>
+    <div class="row"><label>色标 <select id="imCmap"><option value="viridis">Viridis</option><option value="jet">Jet</option><option value="inferno">Inferno</option><option value="gray">灰度</option></select></label><label><input type="checkbox" id="imAuto" checked> 自动对比度</label></div>
+    <div class="row"><label>下限 <input type="number" id="imMin" step="any"></label><label>上限 <input type="number" id="imMax" step="any"></label></div>
+    <div class="row" id="zRow"><label>Z 层 <input type="range" id="imZ" min="0" max="0" value="0"></label><span id="imZv" class="hint"></span></div>
+    <div class="row"><button class="pri" id="imGo">生成图像</button><button id="imMean">加入平均光谱</button></div>
+    <div class="row"><button id="imClr">清除选点</button><button id="imPng">导出图像 PNG</button></div>
+    <p class="hint">点击图像中的像素查看该点光谱；Shift+点击保留多个点叠加对比。参数修改后图像自动刷新。成像计算统一在吸光度域进行。</p>
+  </section>
+
+  <section class="pane" id="pExp">
+    <div class="row"><button id="exPng">导出图片 PNG</button><button id="exCsv">导出处理后数据 CSV</button></div>
+    <div class="row"><button id="exPk">导出峰表 CSV</button></div>
+    <p class="hint">导出为处理后（扣基线、偏移、倍率）的可见谱图。下载不可用时会弹出窗口供复制或右键另存。</p>
+  </section>
+</aside>
+
+<div class="main">
+  <div class="tool">
+    <button data-m="zoom" aria-pressed="true" title="拖选波数范围放大 (Z)">拖选缩放</button>
+    <button data-m="pan" aria-pressed="false" title="拖动平移视图">平移</button>
+    <button data-m="move" aria-pressed="false" title="上下拖动当前谱 (M)">移动谱图</button>
+    <button data-m="anchor" aria-pressed="false" title="手动基线锚点 (B)">基线锚点</button>
+    <button data-m="peak" aria-pressed="false" title="手动标峰 (P)">标峰</button>
+    <span class="sep"></span>
+    <button id="vBack" title="上一视图 (右键)">↶ 上一视图</button>
+    <button id="vOut" title="缩小 2×">缩小</button>
+    <button id="vFull" title="全谱 (双击)">全谱</button>
+    <span class="sep"></span>
+    <label class="row"><input type="checkbox" id="autoY" checked> Y 自动</label>
+    <label class="row"><input type="checkbox" id="boxY"> 框选含 Y</label>
+    <label class="row"><input type="checkbox" id="revX" checked> 高波数在左</label>
+    <label class="row">显示 <select id="disp"><option value="%T">透过率 %T</option><option value="A">吸光度 A</option><option value="%R">反射率 %R</option><option value="KM">Kubelka-Munk / 光声 PAS</option><option value="IMG">FTIR 成像 Imaging</option></select></label>
+    <span id="actChip" class="chip" title="当前谱图（基线/标峰/移动都作用于它）"></span><span class="ro" id="ro">—</span>
+  </div>
+  <div class="figrow" id="figrow"><div class="ipane" id="ipane"><canvas id="icv"></canvas><div class="iro" id="iro">—</div></div>
+  <div class="fig" id="fig"><canvas id="cv"></canvas><div class="pop" id="pop"></div><div class="empty" id="empty"><img alt="" src="assets/logo.png"><b>MolSight</b><span>点「打开文件」或把 FTIR 谱图文件拖到这里</span><span>可同时打开多个文件叠加对比</span></div><div class="drop" id="drop">松开以加载谱图文件</div></div></div>
+  <div class="below">
+    <div class="hd">峰表 <small id="pkFor"></small><button id="pkCopy">复制峰表</button></div>
+    <div class="scroll"><table><thead><tr><th>#</th><th>波数 cm⁻¹</th><th>峰高</th><th>可能归属 (参考)</th><th></th></tr></thead><tbody id="pkBody"></tbody></table></div>
+  </div>
+  <div class="status"><span>单击峰=显示可能的基团 · 拖选=放大 · 滚轮=缩放（Shift=Y）· 双击=全谱 · 右键=上一视图</span></div>
+</div>
+</div>
+<footer class="cr"><span>MolSight · © 2026 YC APP STUDIO. All rights reserved.</span> · <span>开发者：YU CHEN（陈聿）</span> · <a href="#" id="ftContact">ycappstudio@gmail.com</a><br><span>未经版权人书面许可，不得复制、修改、分发或用于商业用途。</span></footer>
+<div class="modal" id="modal"><div class="mbox"><div class="hd"><span id="mTitle"></span><button id="mClose">关闭</button></div><div id="mBody"></div></div></div>
+<div id="toast"></div>
+<span id="probe" style="display:none"></span>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let LANG=(()=>{try{const v=localStorage.getItem('ftir_lang');if(v==='zh'||v==='en')return v}catch(e){}return /^zh/i.test(navigator.language||'')?'zh':'en'})();
+const L=(zh,en)=>LANG==='zh'?zh:en;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAL=['#1f5fbf','#c1121f','#2a9d8f','#d48a1a','#7b3fc4','#0096c7','#5a8f29','#c9184a','#6c757d','#9c5a1a'];
+const S={specs:[],act:-1,v:null,hist:[],mode:'zoom',revX:true,autoY:true,freezeY:false,disp:'A',prev:true,showPk:true,ref:null,uid:1,cidx:0,sel:null};
+const cv=$('cv'),ctx=cv.getContext('2d');
+
+/* ---------- reference data ---------- */
+const LIB=[
+['聚苯乙烯 PS','Polystyrene','聚合物','3082w 3060m 3026m 2921s 2850m 1601m 1583w 1493s 1452s 1069w 1028m 906w 757s 698s 540m'],
+['PMMA','Poly(methyl methacrylate)','聚合物','3000w 2951m 1730s 1484w 1449m 1388m 1270m 1241m 1192s 1149s 987m 966w 843w 750m'],
+['聚乙烯 PE','Polyethylene','聚合物','2915s 2848s 1472m 1462m 730m 719m'],
+['聚丙烯 PP','Polypropylene','聚合物','2950s 2917s 2867m 2838m 1456m 1376m 1167w 997w 973m 841w'],
+['PET','Poly(ethylene terephthalate)','聚合物','2968w 1715s 1504w 1410m 1340m 1245s 1096s 1017m 872m 723s'],
+['PDMS / 硅油','Polydimethylsiloxane','有机硅','2962m 2905w 1412w 1258s 1078s 1012s 864w 789s 700w'],
+['二氧化硅 SiO₂ (熔融/致密)','Silicon dioxide','无机','1200m 1080s 800m 460s'],
+['溶胶-凝胶 SiO₂ (含 Si-OH)','Silica gel','无机','3400mb 1630w 1080s 950m 800m 460s'],
+['TEOS 正硅酸乙酯','Tetraethyl orthosilicate','有机硅','2975s 2928m 2890m 1443w 1390m 1295w 1168m 1105s 1082s 963s 790m'],
+['GPTMS 环氧硅烷','(3-Glycidyloxypropyl)trimethoxysilane','有机硅','3050w 2940m 2840m 1460w 1255m 1190m 1080s 910m 820m'],
+['水 (液态)','Water','溶剂/背景','3400sb 1640m'],
+['CO₂ (大气背景)','Carbon dioxide','溶剂/背景','2360s 2341s 667m'],
+['尼龙 PA6 / PA66','Nylon 6','聚合物','3300s 3085w 2933s 2860m 1635s 1538s 1464m 1370w 1260m 1200m 935w 686m'],
+['聚碳酸酯 PC','Polycarbonate','聚合物','2968m 2873w 1770s 1505s 1408w 1364w 1220s 1188s 1160s 1080m 1014m 830m 556w'],
+['环氧 DGEBA (未固化)','Bisphenol A diglycidyl ether','涂料树脂','3057w 2966m 2928m 2872m 1608s 1582m 1509s 1456m 1362w 1297m 1247s 1183s 1036s 915m 830s 772w'],
+['环氧 (胺固化)','Epoxy resin cured','涂料树脂','3400mb 2965m 2928m 2872m 1608m 1509s 1456m 1247s 1183s 1036s 830s'],
+['丙烯酸酯单体 (HDDA/TMPTA)','1,6-Hexanediol diacrylate','涂料树脂','2955m 2870w 1725s 1636m 1620m 1408m 1296w 1270m 1185s 1060m 984m 810m'],
+['UV 固化丙烯酸酯','Polyacrylate','涂料树脂','2955m 2870w 1730s 1450m 1385w 1250m 1160s 1060w'],
+['聚氨酯丙烯酸酯 (固化)','Urethane acrylate','涂料树脂','3350mb 2950m 1725s 1530m 1450m 1240s 1160s 770w'],
+['聚氨酯 PU','Polyurethane','涂料树脂','3330mb 2940s 2860m 1730s 1700s 1530s 1460w 1415w 1220s 1100s 1065m 770m'],
+['异氰酸酯 HDI (游离 NCO)','Hexamethylene diisocyanate','涂料树脂','2935m 2860m 2270s 1460w 1355m'],
+['三聚氰胺树脂','Melamine','涂料树脂','3340mb 1550s 1490m 1340m 815s'],
+['PTFE','Polytetrafluoroethylene','含氟','1205s 1150s 640m 555m 505m'],
+['PVDF','Polyvinylidene fluoride','含氟','3022w 2980w 1402s 1180s 1071m 975m 880s 840m 765m 614m'],
+['PVA 聚乙烯醇','Polyvinyl alcohol','聚合物','3300sb 2940m 1420m 1330m 1090s 850m'],
+['PVC','Polyvinyl chloride','聚合物','2912m 1427m 1330m 1254m 1099m 960m 690s 615s'],
+['PVAc 聚醋酸乙烯酯','Polyvinyl acetate','聚合物','2930m 1735s 1435m 1370s 1230s 1020s 945m 605m'],
+['EVA','Ethylene vinyl acetate','聚合物','2918s 2850s 1738s 1465m 1370m 1240s 1020m 720m'],
+['PEG / PEO','Polyethylene glycol','聚合物','2880s 1467m 1342m 1280m 1240m 1100s 960m 842m'],
+['PLA 聚乳酸','Polylactic acid','聚合物','2995w 2945w 1750s 1452m 1382m 1360m 1180s 1128m 1083s 1043m 870m 755m'],
+['ABS','Acrylonitrile butadiene styrene','聚合物','3026m 2922s 2850m 2237w 1602w 1494m 1452m 966m 911m 759m 699s'],
+['PAN 聚丙烯腈','Polyacrylonitrile','聚合物','2940m 2243m 1452m 1360w 1070w'],
+['聚酰亚胺 PI (Kapton)','Polyimide','聚合物','1776m 1715s 1500s 1375s 1240s 1170m 1115m 1090w 820m 725m'],
+['纤维素 / 棉','Cellulose','天然','3330sb 2900m 1640w 1430m 1370m 1315m 1160m 1105s 1055s 1030s 897w'],
+['皮脂 / 指纹残留','Sebum','污染物','3005w 2955m 2920s 2852s 1745s 1712m 1465m 1377w 1160m 720w'],
+['油酸','Oleic acid','污染物','3005w 2925s 2854s 1710s 1465m 1413w 1285m 935m 722w'],
+['硬脂酸','Stearic acid','污染物','2955w 2916s 2849s 1702s 1472m 1464m 1430w 1297m 940m 720m'],
+['乙醇','Ethanol','溶剂/背景','3330sb 2974s 2928m 2880m 1380m 1330w 1087s 1045s 880m'],
+['异丙醇 IPA','2-Propanol','溶剂/背景','3340sb 2970s 2932m 2880w 1467m 1380m 1340m 1160m 1130s 951m 817m'],
+['丙酮','Acetone','溶剂/背景','3005w 2965w 1715s 1420m 1360s 1220s 1093w 530m'],
+['甲苯','Toluene','溶剂/背景','3030m 2920m 1605w 1496m 1460m 1080w 1030m 728s 694s 465w'],
+['乙酸乙酯','Ethyl acetate','溶剂/背景','2985m 1740s 1446w 1373s 1240s 1048s 938w 848w'],
+['碳酸钙','Calcium carbonate','无机','2513w 1795w 1420sb 875m 712m'],
+['滑石粉','Talc','无机','3677m 1015s 670m 465s']
+].map(([zh,en,cat,p])=>({zh,en,cat,pk:p.split(/\s+/).map(t=>{const m=t.match(/^(\d+)([smw])(b?)$/);return{x:+m[1],k:m[2],w:{s:1,m:.6,w:.3}[m[2]],b:!!m[3]}})}));
+
+const CAT_EN={'聚合物':'Polymer','有机硅':'Silicone','无机':'Inorganic','溶剂/背景':'Solvent/background','涂料树脂':'Coating resin','含氟':'Fluoropolymer','天然':'Natural','污染物':'Contaminant'};
+const nm=e=>LANG==='zh'?e.zh:e.en,ct=e=>LANG==='zh'?e.cat:(CAT_EN[e.cat]||e.cat);
+const CORR=[[3760, 3700, "孤立 Si-OH 伸缩", "Isolated Si-OH stretch"], [3700, 3584, "游离 O-H 伸缩 (尖)", "Free O-H stretch (sharp)"], [3550, 3200, "缔合 O-H 伸缩 (宽; 醇/水/Si-OH)", "H-bonded O-H stretch (broad; alcohol/water/Si-OH)"], [3500, 3300, "N-H 伸缩 (胺/酰胺/氨基甲酸酯)", "N-H stretch (amine/amide/urethane)"], [3330, 3260, "≡C-H 伸缩", "≡C-H stretch"], [3100, 3000, "=C-H / 芳环 C-H 伸缩", "=C-H / aromatic C-H stretch"], [2990, 2940, "CH₃ 不对称伸缩 (~2962)", "CH₃ asym. stretch (~2962)"], [2940, 2910, "CH₂ 不对称伸缩 (~2926)", "CH₂ asym. stretch (~2926)"], [2885, 2860, "CH₃ 对称伸缩 (~2872)", "CH₃ sym. stretch (~2872)"], [2860, 2835, "CH₂ 对称伸缩 (~2853) / O-CH₃ (~2840)", "CH₂ sym. stretch (~2853) / O-CH₃ (~2840)"], [2830, 2695, "醛 C-H (Fermi 双峰)", "Aldehyde C-H (Fermi doublet)"], [2700, 2500, "羧酸 O-H (极宽)", "Carboxylic acid O-H (very broad)"], [2600, 2550, "S-H 伸缩", "S-H stretch"], [2390, 2300, "CO₂ 大气背景", "Atmospheric CO₂"], [2280, 2250, "-N=C=O 异氰酸酯", "-N=C=O isocyanate"], [2260, 2220, "C≡N 腈", "C≡N nitrile"], [2280, 2080, "Si-H 伸缩", "Si-H stretch"], [2260, 2100, "C≡C 伸缩", "C≡C stretch"], [1850, 1760, "酸酐 / 碳酸酯 C=O (~1775)", "Anhydride / carbonate C=O (~1775)"], [1815, 1785, "酰氯 C=O", "Acid chloride C=O"], [1760, 1735, "酯 C=O", "Ester C=O"], [1735, 1715, "酮/醛/丙烯酸酯 C=O", "Ketone/aldehyde/acrylate C=O"], [1725, 1690, "羧酸 / 氨基甲酸酯 C=O", "Carboxylic acid / urethane C=O"], [1700, 1630, "酰胺 I (C=O)", "Amide I (C=O)"], [1680, 1615, "C=C 伸缩 (丙烯酸酯 1636/1620)", "C=C stretch (acrylate 1636/1620)"], [1650, 1630, "H-O-H 弯曲 (水)", "H-O-H bend (water)"], [1615, 1580, "芳环骨架 (~1600)", "Aromatic ring (~1600)"], [1610, 1550, "COO⁻ 不对称 / 伯胺 N-H 弯曲", "COO⁻ asym. / primary amine N-H bend"], [1570, 1515, "酰胺 II (N-H 弯曲 + C-N)", "Amide II (N-H bend + C-N)"], [1560, 1500, "NO₂ 不对称", "NO₂ asym. stretch"], [1520, 1490, "芳环骨架 (~1510)", "Aromatic ring (~1510)"], [1475, 1440, "CH₂ 剪式 / CH₃ 不对称变形", "CH₂ scissor / CH₃ asym. deformation"], [1440, 1400, "CO₃²⁻ / COO⁻ 对称 / Si-CH₃ 不对称变形", "CO₃²⁻ / COO⁻ sym. / Si-CH₃ asym. deformation"], [1415, 1400, "=CH₂ 面内变形 (丙烯酸酯 ~1408)", "=CH₂ in-plane deformation (acrylate ~1408)"], [1390, 1365, "CH₃ 对称变形 (伞式)", "CH₃ sym. deformation (umbrella)"], [1360, 1290, "NO₂ 对称 / O=S=O 不对称", "NO₂ sym. / O=S=O asym."], [1350, 1100, "C-F 伸缩 (强)", "C-F stretch (strong)"], [1300, 1000, "C-O 伸缩 (酯/醚/醇)", "C-O stretch (ester/ether/alcohol)"], [1265, 1250, "Si-CH₃ 对称变形 (~1260)", "Si-CH₃ sym. deformation (~1260)"], [1260, 1230, "环氧环呼吸 / 芳基醚 C-O (~1247)", "Epoxy ring breathing / aryl ether C-O (~1247)"], [1250, 1200, "酯 C-O-C 不对称 / 氨基甲酸酯 C-N", "Ester C-O-C asym. / urethane C-N"], [1130, 1000, "Si-O-Si 不对称伸缩", "Si-O-Si asym. stretch"], [1100, 1050, "C-O-C 醚 / 仲醇 C-O", "C-O-C ether / sec. alcohol C-O"], [1060, 1030, "伯醇 C-O / S=O (亚砜)", "Primary alcohol C-O / S=O (sulfoxide)"], [1000, 960, "反式 -CH=CH- 面外 (~966)", "trans -CH=CH- wag (~966)"], [990, 980, "丙烯酸酯 =CH 摇摆 (~984)", "Acrylate =CH wag (~984)"], [960, 900, "Si-OH 伸缩 (~950) / 端乙烯基 (~910)", "Si-OH stretch (~950) / terminal vinyl (~910)"], [920, 905, "环氧环 oxirane (~915)", "Oxirane ring (~915)"], [880, 860, "CO₃²⁻ 面外 / 1,2,4-三取代苯", "CO₃²⁻ out-of-plane / 1,2,4-trisubst. benzene"], [850, 800, "对位二取代苯 C-H 面外 (~830)", "para-disubst. benzene C-H wag (~830)"], [815, 805, "丙烯酸酯 =CH₂ 扭曲 (~810) / 三嗪环 (~815)", "Acrylate =CH₂ twist (~810) / triazine ring (~815)"], [810, 760, "Si-CH₃ 摇摆 / Si-C (~790)", "Si-CH₃ rock / Si-C (~790)"], [770, 730, "单取代/邻位取代苯 C-H 面外", "Mono-/ortho-subst. benzene C-H wag"], [730, 715, "(CH₂)ₙ 平面摇摆 n≥4 (~720)", "(CH₂)ₙ rock, n≥4 (~720)"], [710, 690, "单取代苯 环弯曲 (~698)", "Monosubst. benzene ring bend (~698)"], [800, 600, "C-Cl 伸缩", "C-Cl stretch"], [680, 660, "CO₂ 弯曲 (~667)", "CO₂ bend (~667)"], [500, 430, "Si-O-Si 弯曲 (~460)", "Si-O-Si bend (~460)"]];
+const assign=x=>CORR.filter(c=>x<=Math.max(c[0],c[1])&&x>=Math.min(c[0],c[1])).map(c=>c[LANG==='zh'?2:3]).slice(0,3).join(L('；','; '));
+
+/* ---------- math ---------- */
+function lb(a,v){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<v)lo=m+1;else hi=m}return lo}
+function interp(x,y,v){const n=x.length;if(v<=x[0])return y[0];if(v>=x[n-1])return y[n-1];const i=lb(x,v);const t=(v-x[i-1])/(x[i]-x[i-1]);return y[i-1]+t*(y[i]-y[i-1])}
+function als(y,lam,p,it){
+  const n=y.length;if(n<5)return Float64Array.from(y);
+  const w=new Float64Array(n).fill(1),z=new Float64Array(n),D=new Float64Array(n),l1=new Float64Array(n),l2=new Float64Array(n);
+  const d0=i=>i===0||i===n-1?1:(i===1||i===n-2?5:6),d1=i=>i===0||i===n-2?-2:-4;
+  for(let k=0;k<it;k++){
+    for(let i=0;i<n;i++){
+      let dd=w[i]+lam*d0(i);
+      if(i>=1)dd-=l1[i-1]*l1[i-1]*D[i-1];
+      if(i>=2)dd-=l2[i-2]*l2[i-2]*D[i-2];
+      D[i]=dd;
+      if(i<n-1)l1[i]=(lam*d1(i)-(i>=1?l1[i-1]*l2[i-1]*D[i-1]:0))/dd;
+      if(i<n-2)l2[i]=lam/dd;
+    }
+    for(let i=0;i<n;i++){let b=w[i]*y[i];if(i>=1)b-=l1[i-1]*z[i-1];if(i>=2)b-=l2[i-2]*z[i-2];z[i]=b}
+    for(let i=0;i<n;i++)z[i]/=D[i];
+    for(let i=n-1;i>=0;i--){if(i<n-1)z[i]-=l1[i]*z[i+1];if(i<n-2)z[i]-=l2[i]*z[i+2]}
+    for(let i=0;i<n;i++)w[i]=y[i]>z[i]?p:1-p;
+  }
+  return z;
+}
+function rubber(x,y){
+  const n=y.length,h=[];
+  for(let i=0;i<n;i++){while(h.length>=2){const a=h[h.length-2],b=h[h.length-1];if((x[b]-x[a])*(y[i]-y[a])-(y[b]-y[a])*(x[i]-x[a])<=0)h.pop();else break}h.push(i)}
+  const z=new Float64Array(n);let k=0;
+  for(let i=0;i<n;i++){while(k<h.length-2&&x[h[k+1]]<x[i])k++;const a=h[k],b=h[Math.min(k+1,h.length-1)];z[i]=a===b?y[a]:y[a]+(y[b]-y[a])*(x[i]-x[a])/(x[b]-x[a])}
+  return z;
+}
+function polyfit(t,y,o){
+  const m=o+1,A=Array.from({length:m},()=>new Float64Array(m+1)),P=new Float64Array(2*m);
+  for(let i=0;i<t.length;i++){let p=1;for(let k=0;k<2*m-1;k++){P[k]+=p;if(k<m)A[k][m]+=p*y[i];p*=t[i]}}
+  for(let r=0;r<m;r++)for(let c=0;c<m;c++)A[r][c]=P[r+c];
+  for(let c=0;c<m;c++){let pv=c;for(let r=c+1;r<m;r++)if(Math.abs(A[r][c])>Math.abs(A[pv][c]))pv=r;[A[c],A[pv]]=[A[pv],A[c]];
+    for(let r=0;r<m;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<=m;k++)A[r][k]-=f*A[c][k]}}
+  return A.map((r,i)=>r[m]/r[i]);
+}
+function modpoly(x,y,o){
+  const n=y.length,x0=x[0],x1=x[n-1],t=Float64Array.from(x,v=>2*(v-x0)/(x1-x0)-1),w=Float64Array.from(y);let fit=new Float64Array(n);
+  for(let it=0;it<80;it++){const c=polyfit(t,w,o);let ch=0;
+    for(let i=0;i<n;i++){let v=0;for(let k=o;k>=0;k--)v=v*t[i]+c[k];fit[i]=v;if(w[i]>v){ch+=w[i]-v;w[i]=v}}
+    if(ch<1e-10*n)break}
+  return fit;
+}
+function spline(ax,ay){
+  const n=ax.length,m=new Float64Array(n);if(n<3)return m;
+  const a=new Float64Array(n),b=new Float64Array(n),c=new Float64Array(n),r=new Float64Array(n);
+  for(let i=1;i<n-1;i++){const h0=ax[i]-ax[i-1],h1=ax[i+1]-ax[i];a[i]=h0;b[i]=2*(h0+h1);c[i]=h1;r[i]=6*((ay[i+1]-ay[i])/h1-(ay[i]-ay[i-1])/h0)}
+  for(let i=2;i<n-1;i++){const f=a[i]/b[i-1];b[i]-=f*c[i-1];r[i]-=f*r[i-1]}
+  for(let i=n-2;i>=1;i--)m[i]=(r[i]-c[i]*m[i+1])/b[i];
+  return m;
+}
+function manualBase(x,an,mode){
+  if(!an.length)return null;
+  const A=an.slice().sort((p,q)=>p.x-q.x),ax=A.map(p=>p.x),ay=A.map(p=>p.y),n=x.length,z=new Float64Array(n);
+  if(A.length===1){z.fill(ay[0]);return z}
+  const M=mode==='spline'&&A.length>=3?spline(ax,ay):null;
+  for(let i=0;i<n;i++){const v=x[i];
+    if(v<=ax[0]){z[i]=ay[0];continue}if(v>=ax[ax.length-1]){z[i]=ay[ay.length-1];continue}
+    const k=lb(ax,v)-1,h=ax[k+1]-ax[k],t=(v-ax[k])/h;
+    z[i]=M?(1-t)*ay[k]+t*ay[k+1]+h*h/6*(((1-t)**3-(1-t))*M[k]+(t**3-t)*M[k+1]):ay[k]+t*(ay[k+1]-ay[k]);}
+  return z;
+}
+function smooth7(v){const c=[-2,3,6,7,6,3,-2],o=v.slice();for(let i=3;i<v.length-3;i++){let s=0;for(let k=-3;k<=3;k++)s+=c[k+3]*v[i+k];o[i]=s/21}return o}
+
+/* ---------- y domains ---------- */
+const RAWT=new Set(['O','PAS']);
+const DOWN=d=>d==='%T'||d==='%R';
+function toFrac(v,t){switch(t){case'%T':case'%R':return v/100;case'T':case'R':return v;case'A':return 10**(-v);case'KM':{const k=Math.max(v,0);return 1+k-Math.sqrt(k*k+2*k)}}return v}
+function fromFrac(f,d){switch(d){case'%T':case'%R':return 100*f;case'A':return -Math.log10(Math.max(f,1e-6));case'KM':{const r=Math.min(Math.max(f,1e-6),1);return(1-r)**2/(2*r)}}return f}
+const cv2=(v,t,d)=>(RAWT.has(t)||d==='RAW'||t===d)?v:fromFrac(toFrac(v,t),d);
+const toA=(v,t)=>cv2(v,t,'A');
+const conv=(v,f,t)=>(f===t||f==='RAW'||t==='RAW')?v:fromFrac(toFrac(v,f),t);
+const dom=s=>RAWT.has(s.ytype)?'RAW':S.disp;
+function proc(s,d){
+  d=d||dom(s);if(RAWT.has(s.ytype))d='RAW';const key=d+'|'+s.ver;
+  if(s.cache.key===key)return s.cache;
+  const n=s.x.length,yd=new Float64Array(n);
+  for(let i=0;i<n;i++)yd[i]=cv2(s.y[i],s.ytype,RAWT.has(s.ytype)?'RAW':d);
+  const base=calcBase(s,yd,d),yc=new Float64Array(n);
+  for(let i=0;i<n;i++)yc[i]=!base?yd[i]:(!DOWN(d)?yd[i]-base[i]:(base[i]>1e-6?100*yd[i]/base[i]:yd[i]));
+  const c={key,yd,base,yc};if(d===dom(s)||(RAWT.has(s.ytype)))s.cache=c;return c;
+}
+function calcBase(s,yd,d,force){
+  const b=s.bl,mode=force||b.mode,inv=DOWN(d);if(mode==='none')return null;
+  if(mode==='manual')return manualBase(s.x,b.anch.map(a=>({x:a.x,y:conv(a.y,b.ad,d)})),b.interp);
+  const w=inv?yd.map(v=>-v):yd;
+  let z=mode==='als'?als(w,10**b.lam,10**b.p,10):mode==='rubber'?rubber(s.x,w):modpoly(s.x,w,b.ord);
+  return inv?z.map(v=>-v):z;
+}
+const T=(s,v)=>DOWN(dom(s))?100-(100-v)*s.scl+s.off:v*s.scl+s.off;
+const Ti=(s,Y)=>DOWN(dom(s))?100-(100-(Y-s.off))/s.scl:(Y-s.off)/s.scl;
+
+/* ---------- parsers ---------- */
+function guessType(y){const a=Array.from(y).filter(Number.isFinite).sort((p,q)=>p-q);const med=a[a.length>>1];return med>5?'%T':'A'}
+function parseTable(txt,name){
+  const lines=txt.split(/\r\n|\n|\r/),head=txt.slice(0,6000);
+  const semi=/;/.test(head),dc=semi||(!/\d\.\d/.test(head)&&/\d,\d+[\t ]+[-+]?\d/.test(head));
+  const rows=[];let header=null,last=null;
+  for(const ln of lines){const t=ln.trim();if(!t)continue;const s2=dc?t.replace(/,/g,'.'):t;
+    const tok=s2.split(dc?/[\s;]+/:/[\s,;]+/).filter(Boolean),nums=tok.map(Number);
+    if(tok.length>=2&&nums.every(Number.isFinite)){rows.push(nums);if(!header&&last)header=last}else if(!rows.length)last=t}
+  if(rows.length<5)throw Error(L('未识别到数值数据','No numeric data found'));
+  const cnt={};rows.forEach(r=>cnt[r.length]=(cnt[r.length]||0)+1);
+  const nc=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],R=rows.filter(r=>r.length>=nc);
+  const hdr=header?header.split(dc?/[;\t]+/:/[,;\t]+/).map(s=>s.trim().replace(/^"|"$/g,'')):[];
+  let x=R.map(r=>r[0]);const mx=Math.max(...x),mn=Math.min(...x);
+  if(mx<=30&&mn>0){x=x.map(v=>1e4/v);toast(L('X 识别为 µm，已转换为 cm⁻¹','X detected as µm, converted to cm⁻¹'))}
+  const out=[];for(let j=1;j<nc&&j<=30;j++)out.push({name:nc>2?(hdr[j]?name+' · '+hdr[j]:name+' #'+j):name,x,y:R.map(r=>r[j])});
+  return out;
+}
+function asdf(s){
+  const v=[];let tok='',kind=0,last=NaN,lastD=0,wasDif=false;
+  const flush=()=>{if(!kind)return;if(tok===''||tok==='-'||tok==='+'){kind=0;tok='';return}const n=parseFloat(tok);
+    if(kind===1){last=n;v.push(n);wasDif=false}else if(kind===2){lastD=n;last+=n;v.push(last);wasDif=true}
+    else for(let k=1;k<n;k++){if(wasDif)last+=lastD;v.push(last)}
+    kind=0;tok=''};
+  for(let i=0;i<s.length;i++){const c=s[i],k=s.charCodeAt(i);
+    if((c>='0'&&c<='9')||c==='.'){if(!kind)kind=1;tok+=c}
+    else if((c==='E'||c==='e')&&kind===1&&/[0-9.]$/.test(tok)&&(s[i+1]==='+'||s[i+1]==='-')){tok+='e'+s[i+1];i++}
+    else if(c==='+'||c==='-'){flush();kind=1;tok=c}
+    else if(c==='@'||(c>='A'&&c<='I')||(c>='a'&&c<='i')){flush();kind=1;tok=c==='@'?'0':c<='I'?String(k-64):'-'+(k-96)}
+    else if(c==='%'||(c>='J'&&c<='R')||(c>='j'&&c<='r')){flush();kind=2;tok=c==='%'?'0':c<='R'?String(k-73):'-'+(k-105)}
+    else if((c>='S'&&c<='Z')||c==='s'){flush();kind=3;tok=c==='s'?'9':String(k-82)}
+    else if(c==='?'){flush();v.push(NaN);wasDif=false}
+    else flush()}
+  flush();return{v,dif:wasDif};
+}
+function parseJDX(txt,name){
+  const out=[];let H={},mode=null,ys=[],pts=[],pd=false;
+  const fin=()=>{
+    let x,y;
+    if(mode==='xy'&&ys.length>1){const yf=+H.YFACTOR||1,n=ys.length;let fx=+H.FIRSTX,lx=+H.LASTX;
+      if(!Number.isFinite(fx)||!Number.isFinite(lx)){fx=0;lx=n-1}
+      x=ys.map((_,i)=>fx+(lx-fx)*i/(n-1));y=ys.map(v=>v*yf)}
+    else if(mode==='pts'&&pts.length>2){const xf=+H.XFACTOR||1,yf=+H.YFACTOR||1;x=pts.map(p=>p[0]*xf);y=pts.map(p=>p[1]*yf)}
+    if(x){const xu=(H.XUNITS||'').toUpperCase(),yu=(H.YUNITS||'').toUpperCase();
+      if(/MICRO/.test(xu))x=x.map(v=>1e4/v);else if(/NANO/.test(xu))x=x.map(v=>1e7/v);
+      let yt=null;if(/ABSORB/.test(yu))yt='A';else if(/TRANSM/.test(yu))yt=Math.max(...y.filter(Number.isFinite))>1.5?'%T':'T';else if(/KUBELKA/.test(yu))yt='KM';else if(/LOG.*1.*R/.test(yu))yt='A';else if(/REFLEC/.test(yu))yt=Math.max(...y.filter(Number.isFinite))>1.5?'%R':'R';else if(/PHOTOAC|PAS/.test(yu))yt='PAS';else if(/ARBIT|COUNT/.test(yu))yt='O';
+      out.push({name:H.TITLE||name,x,y,ytype:yt})}
+    mode=null;ys=[];pts=[]};
+  for(const raw of txt.split(/\r\n|\n|\r/)){const ln=raw.replace(/\$\$.*$/,'');
+    const m=ln.match(/^\s*##\s*([^=]+)=\s*(.*)$/);
+    if(m){if(mode)fin();const lab=m[1].toUpperCase().replace(/[\s\-_/.]/g,''),val=m[2].trim();
+      if(lab==='TITLE'){H={TITLE:val};continue}
+      if(lab==='XYDATA'||(lab==='DATATABLE'&&/X\+\+/.test(val))){mode='xy';ys=[];pd=false}
+      else if(lab==='XYPOINTS'||lab==='PEAKTABLE'||lab==='DATATABLE'){mode='pts';pts=[]}
+      else H[lab]=val;continue}
+    if(mode==='xy'){const r=asdf(ln);if(!r.v.length)continue;let v=r.v.slice(1);if(pd&&v.length)v=v.slice(1);pd=r.dif;for(const q of v)ys.push(q)}
+    else if(mode==='pts'){const n=ln.split(/[\s,;]+/).filter(Boolean).map(Number);for(let i=0;i+1<n.length;i+=2)if(Number.isFinite(n[i])&&Number.isFinite(n[i+1]))pts.push([n[i],n[i+1]])}}
+  if(mode)fin();
+  if(!out.length)throw Error(L('JCAMP 中未找到谱图数据','No spectrum found in JCAMP file'));
+  return out;
+}
+function parseSPC(buf,name){
+  const dv=new DataView(buf),N=buf.byteLength,fl=dv.getUint8(0),ver=dv.getUint8(1);
+  if(ver!==0x4B)throw Error(ver===0x4D?L('旧版 SPC (0x4D) 暂不支持，请另存为新版 SPC / JCAMP / CSV','Old SPC (0x4D) not supported; save as new SPC / JCAMP / CSV'):L('无法识别的 SPC 版本','Unknown SPC version'));
+  const fexp=dv.getInt8(3),npts=dv.getInt32(4,true),ff=dv.getFloat64(8,true),flst=dv.getFloat64(16,true),nsub=dv.getInt32(24,true),xt=dv.getUint8(28),yt=dv.getUint8(29);
+  const PREC=fl&1,MULTI=fl&4,XYXYS=fl&64,XVALS=fl&128;let p=512,X=null;
+  if(XVALS&&!XYXYS){X=[];for(let i=0;i<npts;i++)X.push(dv.getFloat32(p+4*i,true));p+=4*npts}
+  const out=[],ns=MULTI?Math.max(1,nsub):1;
+  for(let k=0;k<ns&&k<100;k++){
+    if(p+32>N)break;const sexp=dv.getInt8(p+1),snp=dv.getInt32(p+16,true);p+=32;
+    let np=npts,x=X;
+    if(XYXYS){np=snp;x=[];for(let i=0;i<np;i++)x.push(dv.getFloat32(p+4*i,true));p+=4*np}
+    const ex=MULTI?sexp:fexp,y=[],bw=ex!==-128&&PREC?2:4;if(p+bw*np>N)break;
+    if(ex===-128)for(let i=0;i<np;i++)y.push(dv.getFloat32(p+4*i,true));
+    else if(PREC){const f=2**(ex-16);for(let i=0;i<np;i++)y.push(dv.getInt16(p+2*i,true)*f)}
+    else{const f=2**(ex-32);for(let i=0;i<np;i++)y.push(dv.getInt32(p+4*i,true)*f)}
+    p+=bw*np;
+    if(!x){x=[];for(let i=0;i<np;i++)x.push(ff+(flst-ff)*i/(np-1))}
+    if(xt===2)x=x.map(v=>1e4/v);else if(xt===3)x=x.map(v=>1e7/v);
+    const mxy=Math.max(...y),ytype=yt===2||yt===10?'A':yt===3?'KM':yt===128?(mxy>1.5?'%T':'T'):yt===129?(mxy>1.5?'%R':'R'):yt===11?'%T':null;
+    out.push({name:ns>1?name+' #'+(k+1):name,x,y,ytype})}
+  if(!out.length)throw Error(L('SPC 数据为空','SPC file is empty'));
+  return out;
+}
+function parseOPUS(buf,name){
+  const dv=new DataView(buf),N=buf.byteLength;
+  let dp=dv.getInt32(12,true),nb=dv.getInt32(20,true);if(!(dp>0&&dp<N))dp=24;if(!(nb>0&&nb<2000))nb=40;
+  const B=[];for(let i=0;i<nb;i++){const p=dp+12*i;if(p+12>N)break;const off=dv.getInt32(p+8,true);if(off<=0||off>=N)continue;B.push({t:dv.getUint8(p),ch:dv.getUint8(p+1),len:dv.getInt32(p+4,true),off})}
+  const str=(p,n)=>{let s='';for(let i=0;i<n&&p+i<N;i++){const c=dv.getUint8(p+i);if(!c)break;s+=String.fromCharCode(c)}return s};
+  const params=b=>{const P={};let p=b.off;const end=Math.min(N,b.off+Math.max(b.len*4,16)+8);
+    for(let g=0;g<200&&p+8<=end;g++){const nm=str(p,3);if(nm==='END'||!nm)break;const ty=dv.getInt16(p+4,true),sz=dv.getInt16(p+6,true);
+      if(ty===0)P[nm]=dv.getInt32(p+8,true);else if(ty===1)P[nm]=dv.getFloat64(p+8,true);else P[nm]=str(p+8,sz*2);p+=8+sz*2}return P};
+  const lab={15:'AB',7:'Sample',11:'Reference'},out=[];
+  for(const b of B){if(!(b.t in lab))continue;
+    const st=B.find(q=>q.t===b.t+16&&q.ch===b.ch)||B.find(q=>q.t===b.t+16);if(!st)continue;
+    const P=params(st);const np=P.NPT;if(!(np>4)||!Number.isFinite(P.FXV)||!Number.isFinite(P.LXV))continue;
+    if(P.DXU&&!/WN|MI/.test(P.DXU))continue;
+    const csf=P.CSF||1,n=Math.min(np,Math.floor((N-b.off)/4)),x=[],y=[];
+    for(let i=0;i<n;i++){x.push(P.FXV+(P.LXV-P.FXV)*i/(np-1));y.push(dv.getFloat32(b.off+4*i,true)*csf)}
+    const xx=P.DXU==='MI'?x.map(v=>1e4/v):x;
+    out.push({t:b.t,name:name+' · '+lab[b.t]+(b.ch?'('+b.ch+')':''),x:xx,y})}
+  const ab=out.filter(o=>o.t===15);const res=ab.length?ab:out;
+  if(!res.length)throw Error(L('OPUS 文件中未找到谱图数据块','No spectrum block found in OPUS file'));
+  if(res.length===1)res[0].name=name;
+  return res;
+}
+function parseSPA(buf,name){
+  const dv=new DataView(buf),N=buf.byteLength;let title='';for(let i=30;i<285&&i<N;i++){const c=dv.getUint8(i);if(!c)break;title+=String.fromCharCode(c)}
+  let pos=304,nx=0,fx=NaN,lx=NaN,yu=-1,data=null;
+  for(let k=0;k<300&&pos+16<=N;k++,pos+=16){const key=dv.getUint8(pos);
+    if(key===2){const pi=dv.getUint32(pos+2,true);if(pi+24<=N){nx=dv.getUint32(pi+4,true);yu=dv.getUint8(pi+12);fx=dv.getFloat32(pi+16,true);lx=dv.getFloat32(pi+20,true)}}
+    else if(key===3){const ip=dv.getUint32(pos+2,true),sz=dv.getUint32(pos+6,true);if(ip+sz<=N&&sz>16){data=[];for(let i=0;i<sz/4;i++)data.push(dv.getFloat32(ip+4*i,true))}}
+    else if(key===0||key===1)break}
+  if(!data)throw Error(L('SPA 中未找到数据块','No data block found in SPA file'));
+  if(!Number.isFinite(fx)||!Number.isFinite(lx)){fx=dv.getFloat32(576,true);lx=dv.getFloat32(580,true)}
+  if(nx>0&&nx<data.length)data=data.slice(0,nx);
+  const n=data.length,x=data.map((_,i)=>fx+(lx-fx)*i/(n-1));
+  return[{name:/[一-龥A-Za-z0-9]/.test(title)&&title.length<80?name+' · '+title:name,x,y:data,ytype:yu===17?'A':yu===16?'%T':null}];
+}
+function parseAny(buf,fname){
+  const u=new Uint8Array(buf),ext=(fname.split('.').pop()||'').toLowerCase(),name=fname.replace(/\.[^.]+$/,'')||fname;
+  if(u.length>32&&u[0]===0x0A&&u[1]===0x0A&&u[2]===0xFE&&u[3]===0xFE)return parseOPUS(buf,name);
+  if(ext==='spc')return parseSPC(buf,name);
+  const head=String.fromCharCode(...u.slice(0,20));
+  if(ext==='spa'||/^Spectral Data/.test(head))return parseSPA(buf,name);
+  let bin=0;for(let i=0;i<Math.min(u.length,2000);i++)if(u[i]===0)bin++;
+  if(bin>20&&/^\d+$/.test(ext))return parseOPUS(buf,name);
+  if(bin>20&&u[1]===0x4B&&u.length>544)return parseSPC(buf,name);
+  const txt=(u[0]===0xFF&&u[1]===0xFE)?new TextDecoder('utf-16le').decode(buf):new TextDecoder('utf-8').decode(buf);
+  if(/##\s*(TITLE|XYDATA|JCAMP)/i.test(txt))return parseJDX(txt,name);
+  return parseTable(txt,name);
+}
+function addSpec(o){
+  const n=Math.min(o.x.length,o.y.length);let P=[];
+  for(let i=0;i<n;i++){const a=+o.x[i],b=+o.y[i];if(Number.isFinite(a)&&Number.isFinite(b))P.push([a,b])}
+  if(P.length<5)throw Error(L('有效数据点过少','Too few valid data points'));
+  P.sort((p,q)=>p[0]-q[0]);P=P.filter((p,i)=>i===0||p[0]>P[i-1][0]);
+  const s={id:S.uid++,name:o.name,x:Float64Array.from(P,p=>p[0]),y:Float64Array.from(P,p=>p[1]),ytype:o.ytype||guessType(P.map(p=>p[1])),
+    color:PAL[S.cidx++%PAL.length],vis:true,off:0,scl:1,bl:{mode:'none',lam:6,p:-2,ord:3,interp:'spline',anch:[],ad:'A'},peaks:[],ver:0,cache:{}};
+  S.specs.push(s);S.act=S.specs.length-1;return s;
+}
+async function loadFiles(files,toLib){
+  let ok=0;
+  for(const f of files){try{const r=parseAny(await f.arrayBuffer(),f.name);
+    for(const o of r){if(toLib)libAddRaw(o);else addSpec(o);ok++}}catch(e){toast(f.name+'：'+e.message)}}
+  if(toLib){saveU();renderU();toast(L('已加入自建库 '+ok+' 条','Added '+ok+' to user library'));return}
+  if(ok){full();renderAll()}
+}
+
+/* ---------- peaks ---------- */
+function findPeaks(s,x0,x1,thr,dist,sm,mx){
+  const d=dom(s),c=proc(s),sg=DOWN(d)?-1:1,x=s.x,i0=Math.max(0,lb(x,x0)),i1=Math.min(x.length-1,lb(x,x1));
+  if(i1-i0<5)return[];let v=[];for(let i=i0;i<=i1;i++)v.push(sg*c.yc[i]);if(sm)v=smooth7(v);
+  let mn=Infinity,mxv=-Infinity;v.forEach(q=>{if(q<mn)mn=q;if(q>mxv)mxv=q});const th=thr/100*(mxv-mn),C=[];
+  for(let i=1;i<v.length-1;i++){if(!(v[i]>v[i-1]&&v[i]>=v[i+1]))continue;
+    let lm=v[i],j=i-1;while(j>=0&&v[j]<=v[i]&&i-j<4000){if(v[j]<lm)lm=v[j];j--}
+    let rm=v[i];j=i+1;while(j<v.length&&v[j]<=v[i]&&j-i<4000){if(v[j]<rm)rm=v[j];j++}
+    const pr=v[i]-Math.max(lm,rm);if(pr<th)continue;
+    const a=v[i-1],b=v[i],cc=v[i+1],den=a-2*b+cc,dx=den?0.5*(a-cc)/den:0,k=i0+i;
+    const px=x[k]+(Math.abs(dx)<1?dx*(dx>0?x[k+1]-x[k]:x[k]-x[k-1]):0);C.push({x:px,pr})}
+  C.sort((p,q)=>q.pr-p.pr);const A=[];
+  for(const p of C){if(A.length>=mx)break;if(A.every(q=>Math.abs(q.x-p.x)>=dist))A.push(p)}
+  return A.map(p=>({x:p.x})).sort((p,q)=>p.x-q.x);
+}
+function snapPeak(s,xv,halfw){
+  const c=proc(s),sg=DOWN(dom(s))?-1:1,x=s.x,i0=Math.max(1,lb(x,xv-halfw)),i1=Math.min(x.length-2,lb(x,xv+halfw));
+  let bi=-1,bv=-Infinity;for(let i=i0;i<=i1;i++){const q=sg*c.yc[i];if(q>bv){bv=q;bi=i}}
+  if(bi<0)return xv;const a=sg*c.yc[bi-1],b=bv,cc=sg*c.yc[bi+1],den=a-2*b+cc,dx=den?0.5*(a-cc)/den:0;
+  return x[bi]+(Math.abs(dx)<1?dx*(x[bi+1]-x[bi]):0);
+}
+
+/* ---------- view & drawing ---------- */
+const cur=()=>S.specs[S.act];
+function colors(){const p=$('probe'),g=v=>{p.style.color='var('+v+')';return getComputedStyle(p).color};return{bg:g('--bg'),ink:g('--ink'),mut:g('--mut'),grid:g('--grid'),line:g('--line'),car:g('--car'),pru:g('--pru'),sel:g('--sel')}}
+let G={L:64,R:14,T:14,B:44,W:100,H:100};
+function full(){const vs=S.specs.filter(s=>s.vis);if(!vs.length){S.v={x0:400,x1:4000,y0:0,y1:1};draw();return}
+  let a=Infinity,b=-Infinity;vs.forEach(s=>{a=Math.min(a,s.x[0]);b=Math.max(b,s.x[s.x.length-1])});
+  pushHist();S.v={x0:a,x1:b,y0:0,y1:1};S.autoY=true;$('autoY').checked=true;draw()}
+function pushHist(){if(S.v){S.hist.push({...S.v,autoY:S.autoY});if(S.hist.length>60)S.hist.shift()}}
+function back(){const h=S.hist.pop();if(!h)return;S.v={x0:h.x0,x1:h.x1,y0:h.y0,y1:h.y1};S.autoY=h.autoY;$('autoY').checked=h.autoY;draw()}
+const px=x=>S.revX?G.L+(S.v.x1-x)/(S.v.x1-S.v.x0)*G.W:G.L+(x-S.v.x0)/(S.v.x1-S.v.x0)*G.W;
+const py=y=>G.T+(S.v.y1-y)/(S.v.y1-S.v.y0)*G.H;
+const ix=p=>S.revX?S.v.x1-(p-G.L)/G.W*(S.v.x1-S.v.x0):S.v.x0+(p-G.L)/G.W*(S.v.x1-S.v.x0);
+const iy=p=>S.v.y1-(p-G.T)/G.H*(S.v.y1-S.v.y0);
+function autoRange(){
+  let a=Infinity,b=-Infinity,pk=0,dn=0;
+  S.specs.forEach((s,k)=>{if(!s.vis)return;const c=proc(s),i0=Math.max(0,lb(s.x,S.v.x0)-1),i1=Math.min(s.x.length-1,lb(s.x,S.v.x1));
+    const arrs=[c.yc];if(k===S.act&&(S.prev||S.mode==='anchor')&&c.base){arrs.push(c.yd,c.base)}
+    for(const arr of arrs)for(let i=i0;i<=i1;i++){const v=T(s,arr[i]);if(v<a)a=v;if(v>b)b=v}
+    if(S.showPk&&s.peaks.length){if(DOWN(dom(s)))dn=1;else pk=1}});
+  if(!Number.isFinite(a)){a=0;b=1}if(b-a<1e-12){a-=.5;b+=.5}
+  const sp=b-a;return[a-sp*(0.04+dn*0.14),b+sp*(0.05+pk*0.14)];
+}
+function ticks(a,b,n){const sp=b-a;let st=10**Math.floor(Math.log10(sp/n));const e=sp/n/st;if(e>=7.5)st*=10;else if(e>=3.5)st*=5;else if(e>=1.5)st*=2;
+  const t=[];for(let v=Math.ceil(a/st)*st;v<=b+st*1e-9;v+=st)t.push(+v.toFixed(10));return{t,d:Math.max(0,-Math.floor(Math.log10(st)+1e-9))}}
+let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
+function paint(){
+  const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);const C=colors(),narrow=w<520;
+  G.L=narrow?50:66;G.B=narrow?36:44;G.W=w-G.L-G.R;G.H=h-G.T-G.B;
+  if(!S.v)S.v={x0:400,x1:4000,y0:0,y1:1};
+  if(S.autoY&&!S.freezeY){const r=autoRange();S.v.y0=r[0];S.v.y1=r[1]}
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const xt=ticks(S.v.x0,S.v.x1,Math.max(3,Math.min(10,Math.floor(G.W/75)))),yt=ticks(S.v.y0,S.v.y1,Math.max(4,Math.min(8,Math.floor(G.H/55))));
+  ctx.font='12px Inter,system-ui,sans-serif';ctx.lineWidth=1;
+  ctx.strokeStyle=C.grid;ctx.beginPath();xt.t.forEach(v=>{const X=Math.round(px(v))+.5;ctx.moveTo(X,G.T);ctx.lineTo(X,G.T+G.H)});yt.t.forEach(v=>{const Y=Math.round(py(v))+.5;ctx.moveTo(G.L,Y);ctx.lineTo(G.L+G.W,Y)});ctx.stroke();
+  ctx.fillStyle=C.mut;ctx.textAlign='center';ctx.textBaseline='top';xt.t.forEach(v=>ctx.fillText(v.toFixed(xt.d),px(v),G.T+G.H+5));
+  ctx.textAlign='right';ctx.textBaseline='middle';yt.t.forEach(v=>ctx.fillText(v.toFixed(yt.d),G.L-6,py(v)));
+  ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('Wavenumber (cm⁻¹)',G.L+G.W/2,h-3);
+  ctx.save();ctx.translate(12,G.T+G.H/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';ctx.fillText({A:'Absorbance / log(1/R)','%T':'Transmittance (%)','%R':'Reflectance (%)',KM:'Kubelka-Munk / PAS (a.u.)'}[S.disp],0,0);ctx.restore();
+  ctx.strokeStyle=C.line;ctx.strokeRect(G.L+.5,G.T+.5,G.W,G.H);
+  ctx.save();ctx.font='10px Inter,sans-serif';ctx.fillStyle=C.mut;ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText('MolSight · © YC APP STUDIO',w-6,h-3);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(G.L,G.T,G.W,G.H);ctx.clip();
+  if(S.ref){ctx.setLineDash([4,4]);ctx.font='10px Inter,sans-serif';ctx.textAlign='left';
+    S.ref.pk.forEach(q=>{if(q.x<S.v.x0||q.x>S.v.x1)return;const X=px(q.x);ctx.globalAlpha=q.k==='s'?.85:q.k==='m'?.6:.38;ctx.strokeStyle=C.car;ctx.lineWidth=q.b?3:1;
+      ctx.beginPath();ctx.moveTo(X,G.T);ctx.lineTo(X,G.T+G.H);ctx.stroke();ctx.save();ctx.translate(X+3,G.T+G.H-4);ctx.rotate(-Math.PI/2);ctx.fillStyle=C.car;ctx.fillText(q.x+'',0,0);ctx.restore()});
+    ctx.setLineDash([]);ctx.globalAlpha=1;ctx.lineWidth=1}
+  const act=cur();
+  S.specs.forEach((s,k)=>{if(!s.vis)return;const c=proc(s);
+    if(k===S.act&&(S.prev||S.mode==='anchor')&&c.base){line(s,c.yd,s.color,1,[],.35);line(s,c.base,C.ink,1.2,[6,4],.7)}
+    line(s,c.yc,s.color,k===S.act?2.6:1.2,[],k===S.act||S.specs.length<2?1:.75)});
+  if(act&&act.vis&&act.bl.mode==='manual'){const d=dom(act);ctx.fillStyle=C.car;ctx.strokeStyle=C.bg;
+    act.bl.anch.forEach(a=>{const X=px(a.x),Y=py(T(act,conv(a.y,act.bl.ad,d)));ctx.fillRect(X-4,Y-4,8,8);ctx.strokeRect(X-4,Y-4,8,8)})}
+  if(S.showPk){ctx.font='11px Inter,sans-serif';ctx.textBaseline='middle';
+    S.specs.forEach(s=>{if(!s.vis)return;const c=proc(s),dn=DOWN(dom(s))?1:-1;ctx.strokeStyle=s.color;ctx.fillStyle=s.color;
+      s.peaks.forEach(p=>{if(p.x<S.v.x0||p.x>S.v.x1)return;const X=px(p.x),Y=py(T(s,interp(s.x,c.yc,p.x)));
+        ctx.beginPath();ctx.moveTo(X,Y+dn*3);ctx.lineTo(X,Y+dn*13);ctx.stroke();
+        ctx.save();ctx.translate(X,Y+dn*16);ctx.rotate(-Math.PI/2);ctx.textAlign=dn<0?'left':'right';ctx.fillText(Math.round(p.x)+'',0,0);ctx.restore()})})}
+  if(S.sel){ctx.fillStyle=C.sel;ctx.strokeStyle=C.pru;const a=S.sel;
+    if(a.box){ctx.fillRect(Math.min(a.x0,a.x1),Math.min(a.y0,a.y1),Math.abs(a.x1-a.x0),Math.abs(a.y1-a.y0));ctx.strokeRect(Math.min(a.x0,a.x1)+.5,Math.min(a.y0,a.y1)+.5,Math.abs(a.x1-a.x0),Math.abs(a.y1-a.y0))}
+    else{ctx.fillRect(Math.min(a.x0,a.x1),G.T,Math.abs(a.x1-a.x0),G.H)}}
+  if(S.mark!=null&&S.mark>=S.v.x0&&S.mark<=S.v.x1){const X=Math.round(px(S.mark))+.5;ctx.strokeStyle=C.car;ctx.lineWidth=1.5;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(X,G.T);ctx.lineTo(X,G.T+G.H);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1}
+  ctx.restore();
+  const vs=S.specs.filter(s=>s.vis).slice(0,10);
+  if(vs.length&&!narrow){ctx.font='12px Inter,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+    const lw=Math.min(260,Math.max(...vs.map(s=>ctx.measureText(s.name).width))+34),x0=G.L+G.W-lw-8;
+    ctx.globalAlpha=.85;ctx.fillStyle=C.bg;ctx.fillRect(x0,G.T+6,lw,vs.length*17+8);ctx.globalAlpha=1;
+    vs.forEach((s,i)=>{const Y=G.T+14+i*17,on=s===cur();ctx.fillStyle=s.color;ctx.fillRect(x0+6,Y-(on?2.5:1.5),16,on?5:3);ctx.fillStyle=C.ink;ctx.font=(on?'600 ':'')+'12px Inter,sans-serif';
+      let t=s.name;while(ctx.measureText(t).width>lw-34&&t.length>3)t=t.slice(0,-2);if(t!==s.name)t+='…';ctx.fillText(t,x0+28,Y)})}
+}
+function line(s,arr,col,lw,dash,alpha){
+  const x=s.x,i0=Math.max(0,lb(x,S.v.x0)-1),i1=Math.min(x.length-1,lb(x,S.v.x1)+1);if(i1<=i0)return;
+  ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash);ctx.globalAlpha=alpha;ctx.beginPath();
+  if(i1-i0>3*G.W){let col0=-1,mn=0,mx=0;
+    for(let i=i0;i<=i1;i++){const X=Math.round(px(x[i])),Y=py(T(s,arr[i]));
+      if(X!==col0){if(col0>=0){ctx.lineTo(col0,mn);ctx.lineTo(col0,mx)}col0=X;mn=mx=Y;if(i===i0)ctx.moveTo(X,Y)}else{if(Y<mn)mn=Y;if(Y>mx)mx=Y}}
+    ctx.lineTo(col0,mn);ctx.lineTo(col0,mx)}
+  else for(let i=i0;i<=i1;i++){const X=px(x[i]),Y=py(T(s,arr[i]));i===i0?ctx.moveTo(X,Y):ctx.lineTo(X,Y)}
+  ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+}
+
+/* ---------- pointer interaction ---------- */
+const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const inPlot=p=>p.x>=G.L&&p.x<=G.L+G.W&&p.y>=G.T&&p.y<=G.T+G.H;
+let drag=null;
+cv.addEventListener('pointerdown',e=>{const p=pt(e);if(e.button!==0||!inPlot(p))return;cv.setPointerCapture(e.pointerId);
+  const s=cur();drag={sx:p.x,sy:p.y,moved:false,v0:{...S.v},box:e.ctrlKey||e.metaKey||$('boxY').checked,a:-1};
+  if(S.mode==='anchor'&&s){const d=dom(s);s.bl.anch.forEach((a,i)=>{if(Math.hypot(px(a.x)-p.x,py(T(s,conv(a.y,s.bl.ad,d)))-p.y)<10)drag.a=i})}
+  if(S.mode==='move'&&s){drag.off0=s.off;drag.scl0=s.scl;S.freezeY=true}
+  if(S.mode==='pan')S.freezeY=true});
+cv.addEventListener('pointermove',e=>{const p=pt(e);readout(p);if(!drag)return;
+  if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>4)drag.moved=true;if(!drag.moved)return;const s=cur(),v0=drag.v0;
+  if(S.mode==='zoom'){S.sel={x0:drag.sx,x1:Math.max(G.L,Math.min(G.L+G.W,p.x)),y0:drag.sy,y1:Math.max(G.T,Math.min(G.T+G.H,p.y)),box:drag.box};draw()}
+  else if(S.mode==='pan'){const dx=(p.x-drag.sx)/G.W*(v0.x1-v0.x0)*(S.revX?1:-1),dy=(p.y-drag.sy)/G.H*(v0.y1-v0.y0);
+    S.v.x0=v0.x0+dx;S.v.x1=v0.x1+dx;if(!S.autoY){S.v.y0=v0.y0+dy;S.v.y1=v0.y1+dy}draw()}
+  else if(S.mode==='move'&&s){const dy=-(p.y-drag.sy)/G.H*(v0.y1-v0.y0);
+    if(e.shiftKey){s.scl=Math.max(1e-3,drag.scl0*Math.exp(-(p.y-drag.sy)/160));s.off=drag.off0}else{s.off=drag.off0+dy;s.scl=drag.scl0}syncCard(s);draw()}
+  else if(S.mode==='anchor'&&s&&drag.a>=0){const a=s.bl.anch[drag.a],d=dom(s);a.x=ix(p.x);a.y=conv(Ti(s,iy(p.y)),d,s.bl.ad);s.ver++;draw()}});
+cv.addEventListener('pointerup',e=>{if(!drag)return;const p=pt(e),s=cur(),d0=drag;drag=null;S.freezeY=false;
+  if(S.mode==='zoom'){S.sel=null;
+    if(d0.moved&&Math.abs(p.x-d0.sx)>5){pushHist();const a=ix(d0.sx),b=ix(Math.max(G.L,Math.min(G.L+G.W,p.x)));S.v.x0=Math.min(a,b);S.v.x1=Math.max(a,b);
+      if(d0.box&&Math.abs(p.y-d0.sy)>5){const c=iy(d0.sy),dd=iy(p.y);S.v.y0=Math.min(c,dd);S.v.y1=Math.max(c,dd);S.autoY=false;$('autoY').checked=false}}
+    else if(!d0.moved)clickPeak(p)}
+  else if(S.mode==='anchor'&&s&&!d0.moved){
+    if(d0.a>=0)s.bl.anch.splice(d0.a,1);
+    else{const d=dom(s),c=proc(s),xv=ix(p.x),i=lb(s.x,xv);let sum=0,n=0;for(let k=Math.max(0,i-3);k<=Math.min(s.x.length-1,i+3);k++){sum+=c.yd[k];n++}
+      if(!s.bl.anch.length)s.bl.ad=d;if(s.bl.mode!=='manual'){s.bl.mode='manual';syncBase()}
+      s.bl.anch.push({x:xv,y:conv(sum/n,d,s.bl.ad)})}
+    s.ver++;renderPk()}
+  else if(S.mode==='anchor'&&s&&d0.moved)renderPk();
+  else if(S.mode==='peak'&&s&&!d0.moved){const xv=ix(p.x),tol=(S.v.x1-S.v.x0)/G.W*8;
+    const k=s.peaks.findIndex(q=>Math.abs(q.x-xv)<tol);if(k>=0)s.peaks.splice(k,1);else{s.peaks.push({x:snapPeak(s,xv,tol*1.5)});s.peaks.sort((a,b)=>a.x-b.x)}renderPk()}
+  draw()});
+cv.addEventListener('pointercancel',()=>{drag=null;S.sel=null;S.freezeY=false;draw()});
+cv.addEventListener('pointerleave',()=>{if(!drag)$('ro').textContent='—'});
+cv.addEventListener('dblclick',e=>{if(S.mode==='zoom'||S.mode==='pan')full()});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();back()});
+cv.addEventListener('wheel',e=>{const p=pt(e);if(!inPlot(p))return;e.preventDefault();const f=e.deltaY>0?1.25:0.8;
+  if(e.shiftKey){const c=iy(p.y);S.v.y0=c-(c-S.v.y0)*f;S.v.y1=c+(S.v.y1-c)*f;S.autoY=false;$('autoY').checked=false}
+  else{const c=ix(p.x);S.v.x0=c-(c-S.v.x0)*f;S.v.x1=c+(S.v.x1-c)*f}draw()},{passive:false});
+function clickPeak(p){
+  const tolx=(S.v.x1-S.v.x0)/G.W*8;let hit=null;
+  if(!hit){const s=cur();if(s&&s.vis){const xv=ix(p.x);if(xv>=s.x[0]&&xv<=s.x[s.x.length-1]&&Math.abs(py(T(s,interp(s.x,proc(s).yc,xv)))-p.y)<14)hit={k:S.act,x:snapPeak(s,xv,tolx*1.5)}}}
+  const ord=S.specs.map((s,k)=>k).sort((a,b)=>(b===S.act)-(a===S.act));
+  if(!hit)ord.forEach(k=>{const s=S.specs[k];if(!s.vis||hit)return;const c=proc(s),dn=DOWN(dom(s))?1:-1;
+    s.peaks.forEach(q=>{if(hit||Math.abs(q.x-ix(p.x))>tolx)return;const Y=py(T(s,interp(s.x,c.yc,q.x)));const lo=Math.min(Y,Y+dn*60)-6,hi=Math.max(Y,Y+dn*60)+6;if(p.y>=lo&&p.y<=hi)hit={k,x:q.x}})});
+  if(!hit){const k=pickNearest(p);if(k>=0){const s=S.specs[k];hit={k,x:snapPeak(s,ix(p.x),tolx*1.5)}}}
+  if(hit){if(hit.k!==S.act){S.act=hit.k;renderAll()}showPop(hit.x)}else hidePop()}
+function showPop(xv){const s=cur();if(!s)return;S.mark=xv;
+  const all=CORR.filter(c=>xv<=Math.max(c[0],c[1])&&xv>=Math.min(c[0],c[1])).sort((a,b)=>Math.abs(a[0]-a[1])-Math.abs(b[0]-b[1]));
+  const tol=+$('libTol').value||12,cands=LIB.map(e=>{const q=e.pk.reduce((b,q)=>Math.abs(q.x-xv)<Math.abs(b.x-xv)?q:b);return{e,q,d:Math.abs(q.x-xv)}}).filter(r=>r.d<=tolF(r.q,tol)).sort((a,b)=>({s:0,m:1,w:2}[a.q.k]-{s:0,m:1,w:2}[b.q.k])||a.d-b.d).slice(0,6);
+  const h=interp(s.x,proc(s).yc,xv),el=$('pop');
+  el.innerHTML=`<h4><span>${xv.toFixed(1)} cm⁻¹</span><button class="x" id="popX">×</button></h4><small>${esc(s.name)} · ${L('峰高','height')} ${fmt(h)}</small>
+   <div style="margin-top:6px;font-weight:600">${L('可能的基团 / 振动','Possible groups / vibrations')}</div>${all.length?'<ul>'+all.map(c=>`<li>${esc(c[LANG==='zh'?2:3])} <small>(${Math.min(c[0],c[1])}–${Math.max(c[0],c[1])})</small></li>`).join('')+'</ul>':'<p class="hint">'+L('该位置无常见特征吸收（可能为指纹区骨架振动或噪声）。','No common characteristic band here (may be skeletal fingerprint-region vibration or noise).')+'</p>'}
+   ${cands.length?`<div style="font-weight:600">${L('内置库中在此有峰的物质','Library compounds with a band here')}</div><ul>${cands.map(r=>`<li>${esc(nm(r.e))} <small>${r.q.x}${r.q.k}${r.q.b?L(' 宽',' broad'):''}</small></li>`).join('')}</ul>`:''}
+   <small>${L('归属仅供参考，需结合其他峰共同判断。','Assignments are indicative only; confirm with other bands.')}</small>`;
+  const X=px(xv),fw=$('fig').clientWidth;el.classList.add('on');const w=el.offsetWidth;
+  el.style.left=Math.max(8,Math.min(fw-w-8,X+14>fw-w-8?X-w-14:X+14))+'px';el.style.top=(G.T+8)+'px';
+  $('popX').onclick=hidePop;
+  document.querySelectorAll('#pkBody tr').forEach(r=>r.classList.toggle('on',r.dataset.x&&Math.abs(+r.dataset.x-xv)<.05));draw()}
+function hidePop(){$('pop').classList.remove('on');S.mark=null;document.querySelectorAll('#pkBody tr.on').forEach(r=>r.classList.remove('on'));draw()}
+function pickNearest(p){let best=-1,bd=12;const xv=ix(p.x);
+  S.specs.forEach((s,k)=>{if(!s.vis||xv<s.x[0]||xv>s.x[s.x.length-1])return;const Y=py(T(s,interp(s.x,proc(s).yc,xv)));if(Math.abs(Y-p.y)<bd){bd=Math.abs(Y-p.y);best=k}});
+  if(best>=0&&best!==S.act){S.act=best;renderAll()}return best}
+function readout(p){if(!inPlot(p)){$('ro').textContent='—';return}const xv=ix(p.x),yv=iy(p.y),s=cur();let t=`ν ${xv.toFixed(1)} cm⁻¹ · y ${yv.toPrecision(4)}`;
+  if(s&&xv>=s.x[0]&&xv<=s.x[s.x.length-1])t+=L(' · 当前谱 ',' · active ')+`${interp(s.x,proc(s).yc,xv).toPrecision(4)}`;$('ro').textContent=t}
+
+/* ---------- UI rendering ---------- */
+const fmt=v=>Math.abs(v)<1e-12?'0':(+v.toPrecision(4)).toString();
+const span=s=>{const c=proc(s);let a=Infinity,b=-Infinity;for(const v of c.yc){if(v<a)a=v;if(v>b)b=v}return Math.max(b-a,1e-6)};
+function renderList(){
+  $('nSpec').textContent=S.specs.length?S.specs.length+L(' 条',''):'';
+  $('list').innerHTML=S.specs.length?S.specs.map((s,i)=>`<div class="sp${i===S.act?' act':''}" data-i="${i}">
+   <div class="r"><input type="color" class="col" value="${s.color}" title="${L('颜色','Color')}"><input type="checkbox" class="vis" ${s.vis?'checked':''} title="${L('显示','Show')}"><input class="nm" value="${esc(s.name)}" title="${L('可改名','Rename')}"><button class="x" title="${L('移除','Remove')}">×</button></div>
+   <div class="r"><label>Y <select class="yt">${[['A','A / log(1/R)'],['%T','%T'],['T','T (0–1)'],['%R','%R'],['R','R (0–1)'],['KM','Kubelka-Munk'],['PAS',L('光声 PAS','Photoacoustic')],['O',L('其他','Other')]].map(o=>`<option value="${o[0]}"${s.ytype===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
+   <label>${L('偏移','Offset')}<input type="number" class="num off" step="any" value="${fmt(s.off)}"></label><label>${L('倍率','Scale')}<input type="number" class="num scl" step="any" min="0.001" value="${fmt(s.scl)}"></label></div>
+   <div class="r"><input type="range" class="offr" min="-100" max="100" step="0.5" title="${L('偏移','Offset')}"><input type="range" class="sclr" min="-100" max="100" step="0.5" title="${L('峰高倍率','Peak height scale')}"></div></div>`).join('')
+   :'<p class="hint">'+L('拖入或打开 FTIR 文件开始。','Drop or open FTIR files to start.')+'</p>';
+  S.specs.forEach(syncCard);
+}
+function syncCard(s){const el=$('list').querySelector(`.sp[data-i="${S.specs.indexOf(s)}"]`);if(!el)return;
+  const sp=span(s)*1.5;s._sp=sp;const q=c=>el.querySelector(c);
+  if(document.activeElement!==q('.off'))q('.off').value=fmt(s.off);if(document.activeElement!==q('.scl'))q('.scl').value=fmt(s.scl);
+  q('.offr').value=Math.max(-100,Math.min(100,s.off/sp*100));q('.sclr').value=Math.max(-100,Math.min(100,Math.log10(s.scl)*100))}
+$('list').addEventListener('click',e=>{const el=e.target.closest('.sp');if(!el)return;const i=+el.dataset.i;
+  if(e.target.classList.contains('x')){S.specs.splice(i,1);if(S.act>=S.specs.length)S.act=S.specs.length-1;renderAll();return}
+  if(i!==S.act){S.act=i;el.parentNode.querySelectorAll('.sp').forEach(n=>n.classList.toggle('act',n===el));syncBase();renderPk();chip();draw()}});
+$('list').addEventListener('input',e=>{const el=e.target.closest('.sp');if(!el)return;const s=S.specs[+el.dataset.i],t=e.target,c=t.classList;
+  if(c.contains('col')){s.color=t.value;chip()}else if(c.contains('vis'))s.vis=t.checked;else if(c.contains('nm')){s.name=t.value;chip()}
+  else if(c.contains('off')){const v=parseFloat(t.value);if(Number.isFinite(v))s.off=v;syncCard(s)}
+  else if(c.contains('scl')){const v=parseFloat(t.value);if(v>0)s.scl=v;syncCard(s)}
+  else if(c.contains('offr')){s.off=+t.value/100*(s._sp||1);el.querySelector('.off').value=fmt(s.off)}
+  else if(c.contains('sclr')){s.scl=10**(+t.value/100);el.querySelector('.scl').value=fmt(s.scl)}
+  else if(c.contains('yt')){s.ytype=t.value;s.ver++;syncCard(s);renderPk()}
+  draw()});
+function syncBase(){const s=cur(),b=s?s.bl:{mode:'none',lam:6,p:-2,ord:3,interp:'spline'};
+  $('blMode').value=b.mode;$('blLam').value=b.lam;$('blP').value=b.p;$('blOrd').value=b.ord;$('blInterp').value=b.interp;
+  $('blLamV').textContent='λ=1e'+(+b.lam).toFixed(1);$('blPV').textContent='p='+(10**b.p).toFixed(4);
+  $('rowAls').style.display=b.mode==='als'?'flex':'none';$('rowPoly').style.display=b.mode==='poly'?'flex':'none';$('rowMan').style.display=b.mode==='manual'?'flex':'none'}
+function renderPk(){const s=cur();
+  $('pkFor').textContent=s?'· '+s.name:'';
+  if(!s||!s.peaks.length){$('pkBody').innerHTML='<tr><td colspan="5" class="hint">'+L('当前谱尚无峰位。用「标峰」面板自动标峰，或切到「标峰」模式在图上点击。','No peaks yet. Use the Peaks panel to auto-pick, or switch to Peak mode and click on the plot.')+'</td></tr>';return}
+  const c=proc(s);
+  $('pkBody').innerHTML=s.peaks.map((p,i)=>`<tr data-x="${p.x}"><td>${i+1}</td><td class="n">${p.x.toFixed(1)}</td><td class="n">${fmt(interp(s.x,c.yc,p.x))}</td><td>${esc(assign(p.x)||'—')}</td><td><button class="x" data-k="${i}" style="min-height:24px;padding:0 7px">×</button></td></tr>`).join('');
+}
+$('pkBody').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b){const r=e.target.closest('tr[data-x]');if(r){$('fig').scrollIntoView({block:'nearest',behavior:'smooth'});showPop(+r.dataset.x)}return}hidePop();cur().peaks.splice(+b.dataset.k,1);renderPk();draw()});
+function chip(){const s=cur(),c=$('actChip');if(!s){c.style.display='none';return}c.style.display='';c.innerHTML='<i></i><span></span>';c.firstChild.style.background=s.color;c.lastChild.textContent=L('当前：','Active: ')+s.name}
+function renderAll(){chip();$('empty').classList.toggle('on',!S.specs.length);renderList();syncBase();renderPk();draw()}
+
+/* ---------- controls ---------- */
+document.querySelectorAll('.tool [data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function setMode(m){S.mode=S.mode===m&&m!=='zoom'?'zoom':m;document.querySelectorAll('.tool [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+  $('blAnchMode').textContent=S.mode==='anchor'?L('退出锚点模式','Exit anchor mode'):L('进入锚点模式','Enter anchor mode');$('pkMode').textContent=S.mode==='peak'?L('退出手动标峰','Exit manual peaks'):L('手动标峰模式','Manual peak mode');
+  cv.style.cursor=S.mode==='pan'?'grab':S.mode==='move'?'ns-resize':'crosshair';
+  if(m==='anchor'){const s=cur();if(s&&s.bl.mode!=='manual'){s.bl.mode='manual';s.ver++;syncBase()}}draw()}
+function showTab(t){document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));document.querySelectorAll('aside .pane[id^=p]').forEach(p=>p.classList.toggle('on',p.id===t))}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+$('vBack').onclick=back;$('vFull').onclick=full;
+$('vOut').onclick=()=>{pushHist();const c=(S.v.x0+S.v.x1)/2,h=S.v.x1-S.v.x0;S.v.x0=c-h;S.v.x1=c+h;draw()};
+$('autoY').onchange=e=>{S.autoY=e.target.checked;draw()};
+$('revX').onchange=e=>{S.revX=e.target.checked;draw()};
+$('disp').onchange=e=>{const v=e.target.value;if(v==='IMG'){S.img=true;S.disp='A';showTab('pImg')}else{S.img=false;S.disp=v}
+  $('figrow').classList.toggle('img',S.img);S.specs.forEach(s=>s.cache={});renderAll();if(S.img)requestAnimationFrame(()=>{draw();drawImg()})};
+const bset=(f)=>{const s=cur();if(!s)return;f(s.bl);s.ver++;syncBase();if(s.bl.mode!=='none')S.prev=$('blPrev').checked;renderPk();draw()};
+$('blMode').onchange=e=>bset(b=>b.mode=e.target.value);
+$('blLam').oninput=e=>bset(b=>b.lam=+e.target.value);
+$('blP').oninput=e=>bset(b=>b.p=+e.target.value);
+$('blOrd').onchange=e=>bset(b=>b.ord=+e.target.value);
+$('blInterp').onchange=e=>bset(b=>b.interp=e.target.value);
+$('blPrev').onchange=e=>{S.prev=e.target.checked;draw()};
+$('blAnchMode').onclick=()=>setMode('anchor');
+$('blClear').onclick=()=>bset(b=>b.anch=[]);
+$('blFromAuto').onclick=()=>{const s=cur();if(!s)return;const d=dom(s),c=proc(s),z=calcBase(s,c.yd,d,'als'),n=Math.max(2,Math.min(80,+$('blNA').value||14)),N=s.x.length;
+  s.bl.anch=[];s.bl.ad=d;for(let k=0;k<n;k++){const i=Math.round(k*(N-1)/(n-1));s.bl.anch.push({x:s.x[i],y:z[i]})}
+  s.bl.mode='manual';s.ver++;syncBase();renderPk();draw();toast(L('已由 ALS 基线生成 '+n+' 个锚点，可拖动微调',n+' anchors generated from ALS baseline; drag to fine-tune'))};
+$('blAll').onclick=()=>{const s=cur();if(!s)return;S.specs.forEach(o=>{if(o===s)return;o.bl={...s.bl,anch:s.bl.anch.map(a=>({...a}))};o.ver++});renderPk();draw();toast(L('已应用到全部谱图','Applied to all spectra'))};
+const pkOpts=()=>[+$('pkThr').value||4,+$('pkDist').value||12,$('pkSmooth').checked,+$('pkMax').value||30];
+$('pkAuto').onclick=()=>{const s=cur();if(!s)return;const o=pkOpts();s.peaks=findPeaks(s,S.v.x0,S.v.x1,...o);renderPk();draw()};
+$('pkAutoAll').onclick=()=>{const o=pkOpts();S.specs.forEach(s=>{if(s.vis)s.peaks=findPeaks(s,S.v.x0,S.v.x1,...o)});renderPk();draw()};
+$('pkClear').onclick=()=>{const s=cur();if(s){s.peaks=[];renderPk();draw()}};
+$('pkClearAll').onclick=()=>{S.specs.forEach(s=>s.peaks=[]);renderPk();draw()};
+$('pkShow').onchange=e=>{S.showPk=e.target.checked;draw()};
+$('pkMode').onclick=()=>setMode('peak');
+$('btnStack').onclick=()=>{const vs=S.specs.filter(s=>s.vis);if(!vs.length)return;const st=Math.max(...vs.map(s=>span(s)*s.scl))*0.7;
+  vs.forEach((s,i)=>{s.off=(DOWN(dom(s))?-1:1)*(vs.length-1-i)*st;syncCard(s)});draw()};
+$('btnNorm').onclick=()=>{S.specs.forEach(s=>{if(!s.vis)return;const c=proc(s),i0=lb(s.x,S.v.x0),i1=Math.min(s.x.length-1,lb(s.x,S.v.x1));let m=0;
+  for(let i=i0;i<=i1;i++){const v=DOWN(dom(s))?100-c.yc[i]:c.yc[i];if(v>m)m=v}if(m>0)s.scl=DOWN(dom(s))?50/m:1/m;syncCard(s)});draw()};
+$('btnReset').onclick=()=>{S.specs.forEach(s=>{s.off=0;s.scl=1;syncCard(s)});draw()};
+$('btnOpen').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=e=>{loadFiles([...e.target.files]);e.target.value=''};
+$('btnClearAll').onclick=()=>{hidePop();S.specs=[];S.act=-1;S.ref=null;renderAll();renderHits([])};
+const fig=$('fig');let dragN=0;
+window.addEventListener('dragenter',e=>{e.preventDefault();dragN++;$('drop').classList.add('on')});
+window.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('drop').classList.remove('on')}});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('drop').classList.remove('on');if(e.dataTransfer.files.length)loadFiles([...e.dataTransfer.files])});
+window.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const s=cur();
+  if(e.key==='Escape'){$('modal').classList.remove('on');hidePop();setMode('zoom')}else if(e.key==='z')setMode('zoom');else if(e.key==='b')setMode('anchor');else if(e.key==='p')setMode('peak');else if(e.key==='m')setMode('move');
+  else if(e.key==='Backspace'){e.preventDefault();back()}
+  else if(s&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();s.off+=(e.key==='ArrowUp'?1:-1)*(S.v.y1-S.v.y0)*0.02;S.freezeY=true;syncCard(s);paint();S.freezeY=false}
+  else if(s&&(e.key==='+'||e.key==='='||e.key==='-')){s.scl*=e.key==='-'?1/1.05:1.05;syncCard(s);draw()}});
+new ResizeObserver(()=>draw()).observe(fig);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- library search ---------- */
+$('libN').textContent=LIB.length;
+let hits=[];
+const tolF=(q,tol)=>tol*(q.b?3:1)*(q.x>2500?1.5:1);
+$('libGo').onclick=()=>{const s=cur();if(!s)return toast(L('请先选择谱图','Select a spectrum first'));
+  if(!s.peaks.length){s.peaks=findPeaks(s,s.x[0],s.x[s.x.length-1],3,12,true,40);renderPk();draw()}
+  if(!s.peaks.length)return toast(L('未检测到峰','No peaks detected'));
+  const pa=proc(s,'A'),P=s.peaks.map(p=>({x:p.x,h:Math.max(0,interp(s.x,pa.yc,p.x))})),hm=Math.max(...P.map(p=>p.h),1e-12);P.forEach(p=>p.r=p.h/hm);
+  const tol=+$('libTol').value||12,strong=P.filter(p=>p.r>=.25&&!(p.x>2300&&p.x<2390));
+  hits=LIB.map(e=>{let tw=0,mw=0,mt=0;const m=[];
+    for(const q of e.pk){tw+=q.w;const t=tolF(q,tol);let bd=1e9,bp=null;P.forEach(p=>{const d=Math.abs(p.x-q.x);if(d<=t&&d<bd){bd=d;bp=p}});
+      if(bp){mw+=q.w*(1-.5*bd/t);mt++;m.push([q.x,bp.x])}}
+    const prec=strong.length?strong.filter(p=>e.pk.some(q=>Math.abs(p.x-q.x)<=tolF(q,tol))).length/strong.length:1;
+    return{e,sc:100*(.65*mw/tw+.35*prec),mt,m}}).sort((a,b)=>b.sc-a.sc).slice(0,12);
+  renderHits(hits)};
+function renderHits(h){$('libRes').innerHTML=h.map((r,i)=>`<div class="hit${S.ref===r.e?' on':''}" data-h="${i}"><b>${esc(nm(r.e))}</b><span>${r.sc.toFixed(0)}</span><small>${esc(ct(r.e))} · ${L('匹配','matched')} ${r.mt}/${r.e.pk.length}${L(' 峰',' peaks')}</small><span></span><div class="bar"><i style="width:${Math.max(2,r.sc).toFixed(0)}%"></i></div></div>`).join('');if(!h.length)$('libDet').textContent=''}
+$('libRes').addEventListener('click',e=>{const el=e.target.closest('.hit');if(!el)return;const r=hits[+el.dataset.h];S.ref=S.ref===r.e?null:r.e;renderHits(hits);
+  $('libDet').innerHTML=S.ref?`<b>${esc(nm(r.e))}</b>${LANG==='zh'?' ('+esc(r.e.en)+')':''}${L('：特征峰 ',': bands ')}${r.e.pk.map(q=>q.x+q.k+(q.b?L('(宽)','(br)'):'')).join(', ')}<br>${L('已匹配：','Matched: ')}${r.m.map(m=>m[0]+'↔'+m[1].toFixed(0)).join(', ')||'—'}<br>${L('图上红色虚线为参考峰位，再次点击取消。','Red dashed lines show reference bands; click again to clear.')}`:'';
+  if(S.ref){$('qName').value=r.e.en;renderLinks()}draw()});
+function renderLinks(){const q=encodeURIComponent($('qName').value.trim()||'');
+  $('links').innerHTML=`<a href="https://webbook.nist.gov/cgi/cbook.cgi?Name=${q}&Units=SI" target="_blank" rel="noopener">NIST WebBook</a> · <a href="https://spectrabase.com/search?q=${q}" target="_blank" rel="noopener">SpectraBase</a> · <a href="https://sdbs.db.aist.go.jp/" target="_blank" rel="noopener">SDBS (AIST)</a>`}
+$('qName').oninput=renderLinks;renderLinks();
+
+/* ---------- user library ---------- */
+const GX0=400,GX1=4000,GST=4,GN=(GX1-GX0)/GST+1;let U=[];
+try{U=JSON.parse(localStorage.getItem('ftir_userlib_v1')||'[]')}catch(e){U=[]}
+function saveU(){try{localStorage.setItem('ftir_userlib_v1',JSON.stringify(U))}catch(e){toast(L('浏览器存储不可用，库仅在本次会话有效，请导出 JSON 备份','Browser storage unavailable; library lasts this session only — export JSON to back up'))}}
+function resample(x,y){const g=new Array(GN).fill(null);let a=Infinity,b=-Infinity;
+  for(let k=0;k<GN;k++){const v=GX0+k*GST;if(v<x[0]||v>x[x.length-1])continue;const q=interp(x,y,v);g[k]=q;if(q<a)a=q;if(q>b)b=q}
+  const sp=b-a||1;return g.map(q=>q===null?null:+((q-a)/sp).toFixed(4))}
+function libAddRaw(o){const s=addSpecTemp(o);const z=als(s.yA,1e6,0.01,10);U.push({name:o.name,g:resample(s.x,s.yA.map((v,i)=>v-z[i]))})}
+function addSpecTemp(o){const P=[];for(let i=0;i<Math.min(o.x.length,o.y.length);i++)if(Number.isFinite(+o.x[i])&&Number.isFinite(+o.y[i]))P.push([+o.x[i],+o.y[i]]);
+  P.sort((p,q)=>p[0]-q[0]);const t=o.ytype||guessType(P.map(p=>p[1]));return{x:Float64Array.from(P,p=>p[0]),yA:Float64Array.from(P,p=>toA(p[1],t))}}
+$('uAdd').onclick=()=>{const s=cur();if(!s)return;const c=proc(s,'A');U.push({name:$('uName').value.trim()||s.name,g:resample(s.x,c.yc)});$('uName').value='';saveU();renderU();toast(L('已加入自建库（使用当前基线校正结果）','Added to user library (baseline-corrected)'))};
+$('uImp').onclick=()=>$('uImpIn').click();$('uImpIn').onchange=e=>{loadFiles([...e.target.files],true);e.target.value=''};
+let uhits=[];
+$('uGo').onclick=()=>{const s=cur();if(!s)return;if(!U.length)return toast(L('自建库为空','User library is empty'));
+  const q=resample(s.x,proc(s,'A').yc),dv=$('uMeth').value==='d',onlyV=$('uView').checked;
+  const ok=k=>{const v=GX0+k*GST;return!(v>2280&&v<2400)&&(!onlyV||(v>=S.v.x0&&v<=S.v.x1))};
+  uhits=U.map((u,ui)=>{const A=[],B=[];for(let k=dv?1:0;k<GN;k++){if(!ok(k))continue;
+      if(dv){if(q[k]!==null&&q[k-1]!==null&&u.g[k]!==null&&u.g[k-1]!==null){A.push(q[k]-q[k-1]);B.push(u.g[k]-u.g[k-1])}}
+      else if(q[k]!==null&&u.g[k]!==null){A.push(q[k]);B.push(u.g[k])}}
+    if(A.length<30)return{ui,r:NaN};const n=A.length,ma=A.reduce((p,v)=>p+v,0)/n,mb=B.reduce((p,v)=>p+v,0)/n;let sab=0,saa=0,sbb=0;
+    for(let i=0;i<n;i++){const a=A[i]-ma,b=B[i]-mb;sab+=a*b;saa+=a*a;sbb+=b*b}return{ui,r:sab/Math.sqrt(saa*sbb||1)}})
+    .filter(h=>Number.isFinite(h.r)).sort((a,b)=>b.r-a.r).slice(0,10);
+  $('uRes').innerHTML=uhits.length?uhits.map((h,i)=>`<div class="hit" data-u="${i}"><b>${esc(U[h.ui].name)}</b><span>${(h.r*100).toFixed(1)}</span><small>${L('点击叠加到图中对比','Click to overlay for comparison')}</small><span></span><div class="bar"><i style="width:${Math.max(2,h.r*100).toFixed(0)}%"></i></div></div>`).join(''):'<p class="hint">'+L('无重叠波段可比对','No overlapping range to compare')+'</p>'};
+$('uRes').addEventListener('click',e=>{const el=e.target.closest('.hit');if(!el)return;const u=U[uhits[+el.dataset.u].ui],s=cur(),X=[],Y=[];
+  u.g.forEach((v,k)=>{if(v!==null){X.push(GX0+k*GST);Y.push(v)}});const n=addSpec({name:L('库: ','Lib: ')+u.name,x:X,y:Y,ytype:'O'});
+  if(s){const c=proc(s,'A');let m=0;for(const v of c.yc)if(v>m)m=v;n.scl=m||1}renderAll()});
+function renderU(){$('uN').textContent=U.length}
+$('uExp').onclick=()=>exportText('molsight_library.json',JSON.stringify(U),'application/json',L('自建谱库 JSON','User library JSON'));
+$('uImpJ').onclick=()=>$('uImpJIn').click();
+$('uImpJIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const a=JSON.parse(await f.text());if(!Array.isArray(a))throw 0;
+  a.forEach(o=>{if(o&&typeof o.name==='string'&&Array.isArray(o.g)&&o.g.length===GN)U.push({name:o.name,g:o.g.map(v=>v===null?null:+v)})});saveU();renderU();toast(L('已导入','Imported'))}catch(err){toast(L('JSON 格式不正确','Invalid JSON format'))}};
+let clrArm=0;$('uClr').onclick=()=>{if(Date.now()-clrArm>3000){clrArm=Date.now();toast(L('3 秒内再点一次确认清空自建库','Click again within 3 s to clear the user library'));return}U=[];saveU();renderU();$('uRes').innerHTML=''};
+renderU();
+
+/* ---------- export ---------- */
+let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+function showText(txt,title){$('mTitle').textContent=title;$('mBody').innerHTML='<p class="hint">'+L('可全选复制：','Select all and copy:')+'</p><textarea readonly></textarea><div class="row"><button id="mCopy">'+L('复制','Copy')+'</button></div>';
+  $('mBody').querySelector('textarea').value=txt;$('mCopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast(L('已复制','Copied'))}catch(e){$('mBody').querySelector('textarea').select();toast(L('请按 Ctrl/Cmd+C 复制','Press Ctrl/Cmd+C to copy'))}};$('modal').classList.add('on')}
+function save(fn,data,fallback){
+  if(DL){DL.save({filename:fn,data}).then(()=>toast(L('已保存 ','Saved ')+fn)).catch(e=>{if(e&&e.code==='declined')return;fallback()});return}
+  if(window.self===window.top){try{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}catch(e){}}
+  fallback()}
+function exportText(fn,txt,mime,title){save(fn,txt,()=>showText(txt,title))}
+$('mClose').onclick=()=>$('modal').classList.remove('on');$('modal').onclick=e=>{if(e.target.id==='modal')$('modal').classList.remove('on')};
+$('exPng').onclick=()=>{paint();cv.toBlob(b=>{if(!b)return;save('molsight_spectra.png',b,()=>{$('mTitle').textContent=L('图片','Image');$('mBody').innerHTML='<p class="hint">'+L('右键 / 长按图片另存。','Right-click / long-press to save.')+'</p><img alt="FTIR">';$('mBody').querySelector('img').src=cv.toDataURL('image/png');$('modal').classList.add('on')})},'image/png')};
+$('exCsv').onclick=()=>{const vs=S.specs.filter(s=>s.vis);if(!vs.length)return;const cols=vs.map(s=>{const c=proc(s);return{s,x:s.x,y:Array.from(c.yc,v=>T(s,v))}});
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';let out=cols.map(c=>q(c.s.name+' X (cm-1)')+','+q(c.s.name+' Y ('+dom(c.s)+')')).join(',')+'\n';const n=Math.max(...cols.map(c=>c.x.length));
+  for(let i=0;i<n;i++)out+=cols.map(c=>i<c.x.length?c.x[i].toFixed(3)+','+(+c.y[i].toPrecision(7)):',').join(',')+'\n';exportText('molsight_processed.csv',out,'text/csv',L('处理后数据 CSV','Processed data CSV'))};
+function pkCsv(){let out='spectrum,wavenumber_cm-1,height,assignment\n';S.specs.forEach(s=>{const c=proc(s);s.peaks.forEach(p=>out+=`"${s.name.replace(/"/g,'""')}",${p.x.toFixed(1)},${(+interp(s.x,c.yc,p.x).toPrecision(5))},"${assign(p.x)}"\n`)});return out}
+$('exPk').onclick=()=>exportText('molsight_peaks.csv',pkCsv(),'text/csv',L('峰表 CSV','Peak table CSV'));
+$('pkCopy').onclick=async()=>{const t=pkCsv();try{await navigator.clipboard.writeText(t);toast(L('峰表已复制','Peak table copied'))}catch(e){exportText('molsight_peaks.csv',t,'text/csv',L('峰表 CSV','Peak table CSV'))}};
+let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+
+
+/* ---------- FTIR imaging ---------- */
+const IM={map:null,img:null,geom:null};
+const CMAPS={viridis:['#440154','#482878','#3e4989','#31688e','#26828e','#1f9e89','#35b779','#6ece58','#b5de2b','#fde725'],jet:['#00007f','#0000ff','#007fff','#00ffff','#7fff7f','#ffff00','#ff7f00','#ff0000','#7f0000'],inferno:['#000004','#1b0c41','#4a0c6b','#781c6d','#a52c60','#cf4446','#ed6925','#fb9b06','#f7d13d','#fcffa4'],gray:['#000000','#ffffff']};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function cmap(name,t){const c=CMAPS[name]||CMAPS.viridis;if(!(t>=0))t=0;if(t>1)t=1;const f=t*(c.length-1),i=Math.min(c.length-2,Math.floor(f)),u=f-i,a=hex(c[i]),b=hex(c[i+1]);return[0,1,2].map(k=>Math.round(a[k]+(b[k]-a[k])*u))}
+function sortXY(o){const P=[];for(let i=0;i<Math.min(o.x.length,o.y.length);i++){const a=+o.x[i],b=+o.y[i];if(Number.isFinite(a)&&Number.isFinite(b))P.push([a,b])}P.sort((p,q)=>p[0]-q[0]);return{x:P.map(p=>p[0]),y:P.map(p=>p[1])}}
+function buildMap(name,wn,pts,ytype){
+  if(!pts.length||wn.length<5)throw Error(L('成像数据为空','Imaging data is empty'));
+  const w=Array.from(wn,Number),rev=w[0]>w[w.length-1];if(rev)w.reverse();const nw=w.length,n=pts.length,spec=new Float32Array(n*nw),raw=RAWT.has(ytype);
+  pts.forEach((p,i)=>{for(let k=0;k<nw;k++){const v=+p.v[rev?nw-1-k:k];spec[i*nw+k]=Number.isFinite(v)?cv2(v,ytype,raw?'RAW':'A'):NaN}});
+  const uq=a=>[...new Set(a.map(v=>+(+v).toFixed(6)))].sort((p,q)=>p-q);
+  const xs=uq(pts.map(p=>p.x)),ys=uq(pts.map(p=>p.y)),zs=uq(pts.map(p=>p.z||0)),nx=xs.length,ny=ys.length,nz=zs.length;
+  if(nx*ny*nz>8e6)throw Error(L('网格过大','Grid too large'));
+  const X=new Map(xs.map((v,i)=>[v,i])),Y=new Map(ys.map((v,i)=>[v,i])),Z=new Map(zs.map((v,i)=>[v,i])),idx=new Int32Array(nx*ny*nz).fill(-1);
+  pts.forEach((p,i)=>{idx[(Z.get(+(+(p.z||0)).toFixed(6))*ny+Y.get(+(+p.y).toFixed(6)))*nx+X.get(+(+p.x).toFixed(6))]=i});
+  return{name,wn:Float64Array.from(w),nw,n,spec,xs,ys,zs,nx,ny,nz,idx,ytype:raw?'O':'A'};
+}
+function parseMapText(txt,name){
+  const head=txt.slice(0,20000),semi=/;/.test(head),dc=semi||(!/\d\.\d/.test(head)&&/\d,\d+[\t ]+[-+]?\d/.test(head));
+  const lines=txt.split(/\r\n|\n|\r/).map(l=>l.trim()).filter(Boolean);
+  const split=l=>(dc?l.replace(/,/g,'.'):l).split(dc?/[\s;]+/:/[\s,;]+/).filter(Boolean).map(t=>t.replace(/^"|"$/g,''));
+  let hi=lines.findIndex(l=>/(^|[\s,;"])x([\s,;"]|$|[_ (])/i.test(l)&&/(^|[\s,;"])y([\s,;"]|$|[_ (])/i.test(l));
+  if(hi<0)throw Error(L('未找到 x / y 坐标表头','No x / y header found'));
+  const H=split(lines[hi]),isN=t=>t!==''&&Number.isFinite(+t),low=H.map(h=>h.toLowerCase());
+  const ix=low.findIndex(h=>/^x\b|^x[_ (]/.test(h)),iy=low.findIndex(h=>/^y\b|^y[_ (]/.test(h)),iz=low.findIndex(h=>/^z\b|^z[_ (]/.test(h));
+  const numH=H.map(isN),nNum=numH.filter(Boolean).length,pts=[];
+  if(nNum>=5){const cols=[];H.forEach((h,i)=>{if(numH[i])cols.push(i)});const wn=cols.map(i=>+H[i]);
+    for(let r=hi+1;r<lines.length;r++){const t=split(lines[r]).map(Number);if(t.length<H.length||!Number.isFinite(t[ix])||!Number.isFinite(t[iy]))continue;pts.push({x:t[ix],y:t[iy],z:iz>=0?t[iz]:0,v:cols.map(i=>t[i])})}
+    return buildMap(name,wn,pts,guessType(pts.slice(0,50).flatMap(p=>p.v.slice(0,50))))}
+  const iw=low.findIndex(h=>/wave|^wn|^nu|波数|cm/.test(h)),others=low.map((h,i)=>i).filter(i=>![ix,iy,iz,iw].includes(i)),iv=others[0];
+  if(iw<0||iv==null)throw Error(L('无法识别成像表格格式','Unrecognized imaging table format'));
+  const G=new Map(),W=new Set();
+  for(let r=hi+1;r<lines.length;r++){const t=split(lines[r]).map(Number);if(!Number.isFinite(t[ix])||!Number.isFinite(t[iw])||!Number.isFinite(t[iv]))continue;
+    const k=t[ix]+'|'+t[iy]+'|'+(iz>=0?t[iz]:0);if(!G.has(k))G.set(k,{x:t[ix],y:t[iy],z:iz>=0?t[iz]:0,m:new Map()});G.get(k).m.set(t[iw],t[iv]);W.add(t[iw])}
+  const wn=[...W].sort((a,b)=>a-b);for(const g of G.values())pts.push({x:g.x,y:g.y,z:g.z,v:wn.map(w=>g.m.has(w)?g.m.get(w):NaN)});
+  return buildMap(name,wn,pts,guessType(pts.slice(0,50).flatMap(p=>p.v.slice(0,50))));
+}
+function parseENVI(htxt,buf,name){
+  const H={};htxt.replace(/\r/g,'').replace(/^\s*([^=\n]+?)\s*=\s*(\{[^}]*\}|[^\n]*)/gm,(m,k,v)=>{H[k.trim().toLowerCase()]=v.trim();return''});
+  const nx=+H.samples,ny=+H.lines,nb=+H.bands,dt=+H['data type']||4,il=(H.interleave||'bsq').toLowerCase(),be=+H['byte order']===1,off=+H['header offset']||0;
+  if(!(nx>0&&ny>0&&nb>0))throw Error(L('ENVI 头文件缺少 samples/lines/bands','ENVI header lacks samples/lines/bands'));
+  const sz={1:1,2:2,3:4,4:4,5:8,12:2,13:4}[dt];if(!sz)throw Error('ENVI data type '+dt);
+  const dv=new DataView(buf),rd=o=>{const p=off+o*sz;switch(dt){case 1:return dv.getUint8(p);case 2:return dv.getInt16(p,!be);case 3:return dv.getInt32(p,!be);case 4:return dv.getFloat32(p,!be);case 5:return dv.getFloat64(p,!be);case 12:return dv.getUint16(p,!be);case 13:return dv.getUint32(p,!be)}};
+  if(off+nx*ny*nb*sz>buf.byteLength)throw Error(L('ENVI 数据文件大小与头文件不符','ENVI data size does not match header'));
+  let wn=H.wavelength?H.wavelength.replace(/[{}]/g,'').split(',').map(Number):Array.from({length:nb},(_,i)=>i+1);
+  const u=(H['wavelength units']||'').toLowerCase();if(!/wavenum|cm/.test(u)){if(/micro|µm|^um/.test(u))wn=wn.map(v=>1e4/v);else if(/nano|^nm/.test(u))wn=wn.map(v=>1e7/v)}
+  const pts=[];for(let ly=0;ly<ny;ly++)for(let sx=0;sx<nx;sx++){const v=new Array(nb);
+    for(let b=0;b<nb;b++)v[b]=rd(il==='bip'?(ly*nx+sx)*nb+b:il==='bil'?(ly*nb+b)*nx+sx:(b*ny+ly)*nx+sx);pts.push({x:sx,y:ny-1-ly,z:0,v})}
+  return buildMap(name,wn,pts,guessType(pts.slice(0,50).flatMap(p=>p.v.slice(0,50))));
+}
+function coordFromName(n){n=n.replace(/\.[^.]+$/,'');const g=c=>{const m=n.match(new RegExp('(?:^|[^a-z])'+c+'\\s*[=_-]?\\s*(-?\\d+(?:\\.\\d+)?)','i'));return m?+m[1]:null};
+  let x=g('x'),y=g('y'),z=g('z');if(x==null||y==null){const m=n.match(/(-?\d+(?:\.\d+)?)[_,\s-]+(-?\d+(?:\.\d+)?)(?:[_,\s-]+(-?\d+(?:\.\d+)?))?\D*$/);if(m){x=+m[1];y=+m[2];z=m[3]!=null?+m[3]:null}}
+  return x==null||y==null?null:{x,y,z:z||0}}
+async function importMap(files){
+  try{let m;const hdr=files.find(f=>/\.hdr$/i.test(f.name));
+    if(hdr){const base=hdr.name.replace(/\.hdr$/i,''),dat=files.find(f=>f!==hdr&&f.name.replace(/\.[^.]*$/,'')===base)||files.find(f=>f!==hdr);
+      if(!dat)throw Error(L('请同时选择 .hdr 和对应的数据文件','Select the .hdr file together with its data file'));m=parseENVI(await hdr.text(),await dat.arrayBuffer(),base)}
+    else if(files.length===1)m=parseMapText(await files[0].text(),files[0].name.replace(/\.[^.]+$/,''));
+    else{let wn=null,yt=null;const pts=[];
+      for(const f of files){const c=coordFromName(f.name);if(!c)throw Error(L('无法从文件名识别坐标：','Cannot read coordinates from file name: ')+f.name);
+        const o=parseAny(await f.arrayBuffer(),f.name)[0],q=sortXY(o);if(!wn){wn=q.x;yt=o.ytype||guessType(q.y)}
+        pts.push({...c,v:wn.map(w=>interp(q.x,q.y,w))})}
+      m=buildMap(L('点扫描','Point map')+' ('+files.length+')',wn,pts,yt)}
+    IM.map=m;clearPix(true);
+    $('imZ').max=m.nz-1;$('imZ').value=0;$('zRow').style.display=m.nz>1?'flex':'none';
+    if(!S.img){$('disp').value='IMG';$('disp').onchange({target:$('disp')})}
+    addMean();full();computeImage();toast(L('已载入成像数据','Imaging data loaded'))
+  }catch(e){toast((e&&e.message)||String(e))}
+}
+function imInfo(){const m=IM.map;$('imInfo').textContent=m?`${m.name} · ${m.nx}×${m.ny}${m.nz>1?'×'+m.nz:''} ${L('网格','grid')} · ${m.n} ${L('条光谱','spectra')} · ${m.nw} ${L('点','pts')} · ${m.wn[0].toFixed(0)}–${m.wn[m.nw-1].toFixed(0)} cm⁻¹`:''}
+function pixSpec(i){const m=IM.map;return Array.from(m.spec.subarray(i*m.nw,(i+1)*m.nw))}
+function addMean(){const m=IM.map;if(!m)return;const a=new Float64Array(m.nw),c=new Float64Array(m.nw);
+  for(let i=0;i<m.n;i++)for(let k=0;k<m.nw;k++){const v=m.spec[i*m.nw+k];if(Number.isFinite(v)){a[k]+=v;c[k]++}}
+  const s=addSpec({name:L('平均光谱 · ','Mean · ')+m.name,x:Array.from(m.wn),y:Array.from(a,(v,k)=>c[k]?v/c[k]:NaN),ytype:m.ytype});s.imgMean=true;renderAll()}
+function clearPix(all){S.specs=S.specs.filter(s=>!(s.pix&&(all||!s.keep))&&!(all&&(s.comp||s.imgMean)));if(S.act>=S.specs.length)S.act=S.specs.length-1}
+function bandIdx(a,b){const m=IM.map,w=m.wn,lo=Math.min(a,b),hi=Math.max(a,b);let i0=Math.min(m.nw-2,lb(w,lo)),i1=Math.min(m.nw-1,lb(w,hi));if(i1<=i0)i1=i0+1;return[i0,i1]}
+function bandVal(i,r,base,h){const m=IM.map,w=m.wn,sp=m.spec,o=i*m.nw,[i0,i1]=r,y0=sp[o+i0],y1=sp[o+i1],bl=k=>base?y0+(y1-y0)*(w[k]-w[i0])/(w[i1]-w[i0]):0;
+  if(h){let mx=-Infinity;for(let k=i0;k<=i1;k++){const v=sp[o+k]-bl(k);if(v>mx)mx=v}return mx}
+  let ar=0;for(let k=i0;k<i1;k++)ar+=((sp[o+k]-bl(k))+(sp[o+k+1]-bl(k+1)))/2*(w[k+1]-w[k]);return ar}
+function pct(v,a,b){const f=Array.from(v).filter(Number.isFinite).sort((p,q)=>p-q);if(!f.length)return[0,1];const lo=f[Math.floor(a*(f.length-1))],hi=f[Math.floor(b*(f.length-1))];return hi>lo?[lo,hi]:[f[0],f[f.length-1]+1e-12]}
+const BAND=k=>[+$('b'+k+'a').value,+$('b'+k+'b').value];
+function imRows(){const md=$('imMode').value;$('b1r').style.display=['corr','km'].includes(md)?'none':'flex';$('b2r').style.display=['ratio','rgb'].includes(md)?'flex':'none';$('b3r').style.display=md==='rgb'?'flex':'none';$('kRow').style.display=md==='km'?'flex':'none'}
+function computeImage(){
+  imRows();imInfo();const m=IM.map;if(!m){drawImg();return}
+  const md=$('imMode').value,z=Math.min(m.nz-1,+$('imZ').value||0),base=$('imBase').checked,N=m.nx*m.ny,pix=g=>m.idx[z*N+g];
+  $('imZv').textContent=m.nz>1?'z = '+m.zs[z]:'';
+  if(md==='km')return kmeans();
+  if(md==='rgb'){const ch=[1,2,3].map(k=>{const r=bandIdx(...BAND(k)),v=new Float32Array(N).fill(NaN);for(let g=0;g<N;g++){const p=pix(g);if(p>=0)v[g]=bandVal(p,r,base)}const[lo,hi]=pct(v,.01,.99);return{v,lo,hi}});
+    IM.img={type:'rgb',ch,title:'RGB: '+[1,2,3].map(k=>BAND(k).join('–')).join(' / ')+' cm⁻¹'};drawImg();return}
+  const v=new Float32Array(N).fill(NaN);let title='';
+  if(md==='corr'){const s=cur();if(!s){toast(L('请先选择参考谱','Select a reference spectrum first'));return}
+    const c=proc(s,'A'),k0=Math.max(0,lb(m.wn,S.v.x0)),k1=Math.min(m.nw-1,lb(m.wn,S.v.x1)),ks=[];for(let k=k0;k<=k1;k++)if(!(m.wn[k]>2280&&m.wn[k]<2400)&&m.wn[k]>=s.x[0]&&m.wn[k]<=s.x[s.x.length-1])ks.push(k);
+    const R=ks.map(k=>interp(s.x,c.yc,m.wn[k])),mr=R.reduce((a,b)=>a+b,0)/R.length;let srr=0;R.forEach(r=>srr+=(r-mr)**2);
+    for(let g=0;g<N;g++){const p=pix(g);if(p<0)continue;const o=p*m.nw;let mp=0;ks.forEach(k=>mp+=m.spec[o+k]);mp/=ks.length;let sab=0,sbb=0;ks.forEach((k,j)=>{const b=m.spec[o+k]-mp;sab+=(R[j]-mr)*b;sbb+=b*b});v[g]=sab/Math.sqrt(srr*sbb||1)}
+    title=L('与「','Correlation with “')+s.name+L('」相关度','”')}
+  else{const r1=bandIdx(...BAND(1)),r2=md==='ratio'?bandIdx(...BAND(2)):null;
+    for(let g=0;g<N;g++){const p=pix(g);if(p<0)continue;if(md==='ratio'){const d=bandVal(p,r2,base);v[g]=Math.abs(d)>1e-12?bandVal(p,r1,base)/d:NaN}else v[g]=bandVal(p,r1,base,md==='height')}
+    title=md==='ratio'?L('峰面积比 ','Area ratio ')+BAND(1).join('–')+' / '+BAND(2).join('–')+' cm⁻¹':(md==='height'?L('峰高 ','Peak height '):L('峰面积 ','Band area '))+BAND(1).join('–')+' cm⁻¹'}
+  let lo,hi;if($('imAuto').checked){[lo,hi]=pct(v,.01,.99);$('imMin').value=+lo.toPrecision(4);$('imMax').value=+hi.toPrecision(4)}else{lo=+$('imMin').value;hi=+$('imMax').value;if(!(hi>lo))[lo,hi]=pct(v,0,1)}
+  IM.img={type:'scalar',v,lo,hi,title};drawImg()}
+function kmeans(){
+  const m=IM.map,K=Math.max(2,Math.min(8,+$('imK').value||3)),z=Math.min(m.nz-1,+$('imZ').value||0),N=m.nx*m.ny,step=Math.max(1,Math.ceil(m.nw/300)),ks=[];
+  for(let k=0;k<m.nw;k+=step)if(!(m.wn[k]>2280&&m.wn[k]<2400))ks.push(k);const D=ks.length,G=[],F=[];
+  for(let g=0;g<N;g++){const p=m.idx[z*N+g];if(p<0)continue;const o=p*m.nw,f=new Float32Array(D);let mu=0;ks.forEach((k,j)=>{f[j]=m.spec[o+k]||0;mu+=f[j]});mu/=D;let nr=0;for(let j=0;j<D;j++){f[j]-=mu;nr+=f[j]*f[j]}nr=Math.sqrt(nr)||1;for(let j=0;j<D;j++)f[j]/=nr;G.push(g);F.push(f)}
+  if(F.length<K){toast(L('像素数少于 K','Fewer pixels than K'));return}
+  let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,d2=(a,b)=>{let s=0;for(let j=0;j<D;j++){const t=a[j]-b[j];s+=t*t}return s};
+  const C=[Float32Array.from(F[Math.floor(rnd()*F.length)])];
+  while(C.length<K){const ds=F.map(f=>Math.min(...C.map(c=>d2(f,c))));const tot=ds.reduce((a,b)=>a+b,0);let r=rnd()*tot,i=0;while(i<ds.length-1&&(r-=ds[i])>0)i++;C.push(Float32Array.from(F[i]))}
+  const lab=new Int16Array(F.length);
+  for(let it=0;it<30;it++){let ch=0;F.forEach((f,i)=>{let b=0,bd=Infinity;C.forEach((c,j)=>{const d=d2(f,c);if(d<bd){bd=d;b=j}});if(lab[i]!==b){lab[i]=b;ch++}});
+    C.forEach((c,j)=>{c.fill(0);let n=0;F.forEach((f,i)=>{if(lab[i]===j){n++;for(let q=0;q<D;q++)c[q]+=f[q]}});if(n)for(let q=0;q<D;q++)c[q]/=n});if(!ch&&it)break}
+  S.specs=S.specs.filter(s=>!s.comp);const cols=[],cnt=new Array(K).fill(0);
+  for(let j=0;j<K;j++){const a=new Float64Array(m.nw);let n=0;G.forEach((g,i)=>{if(lab[i]!==j)return;n++;const o=m.idx[z*N+g]*m.nw;for(let k=0;k<m.nw;k++)a[k]+=m.spec[o+k]});cnt[j]=n;
+    const s=addSpec({name:L('组分 ','Component ')+(j+1)+' ('+(100*n/G.length).toFixed(1)+'%)',x:Array.from(m.wn),y:Array.from(a,v=>n?v/n:0),ytype:m.ytype});s.comp=true;cols.push(s.color)}
+  const L2=new Int16Array(N).fill(-1);G.forEach((g,i)=>L2[g]=lab[i]);
+  IM.img={type:'cat',lab:L2,cols,cnt,title:L('K-means 聚类，K = ','K-means clusters, K = ')+K};renderAll();drawImg()}
+const icv=$('icv'),ictx=icv.getContext('2d');
+function drawImg(){
+  const dpr=window.devicePixelRatio||1,w=icv.clientWidth,h=icv.clientHeight;if(!w||!h)return;
+  if(icv.width!==Math.round(w*dpr)||icv.height!==Math.round(h*dpr)){icv.width=Math.round(w*dpr);icv.height=Math.round(h*dpr)}
+  const c=ictx,C=colors();c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=C.bg;c.fillRect(0,0,w,h);c.font='12px Inter,sans-serif';
+  const m=IM.map,I=IM.img;
+  if(!m||!I){c.fillStyle=C.mut;c.textAlign='center';c.textBaseline='middle';c.font='15px Inter,sans-serif';c.fillText(L('在左侧「成像」面板导入成像数据','Import imaging data in the “Imaging” panel'),w/2,h/2);IM.geom=null;return}
+  const lw=I.type==='scalar'?70:I.type==='cat'?130:20,L0=44,T0=34,W=w-L0-lw-14,H=h-T0-34,cs=Math.max(.5,Math.min(W/m.nx,H/m.ny)),iw=cs*m.nx,ih=cs*m.ny,ox=L0+(W-iw)/2,oy=T0+(H-ih)/2;
+  IM.geom={ox,oy,cs};
+  const od=new ImageData(m.nx,m.ny),N=m.nx*m.ny,cm=$('imCmap').value;
+  for(let g=0;g<N;g++){const gx=g%m.nx,gy=(g/m.nx)|0,o=((m.ny-1-gy)*m.nx+gx)*4;let rgb=null;
+    if(I.type==='scalar'){const v=I.v[g];if(Number.isFinite(v))rgb=cmap(cm,(v-I.lo)/(I.hi-I.lo))}
+    else if(I.type==='rgb'){if(Number.isFinite(I.ch[0].v[g]))rgb=I.ch.map(q=>Math.round(255*Math.max(0,Math.min(1,(q.v[g]-q.lo)/(q.hi-q.lo)))))}
+    else{const l=I.lab[g];if(l>=0)rgb=hex(I.cols[l])}
+    if(rgb){od.data[o]=rgb[0];od.data[o+1]=rgb[1];od.data[o+2]=rgb[2];od.data[o+3]=255}}
+  const oc=document.createElement('canvas');oc.width=m.nx;oc.height=m.ny;oc.getContext('2d').putImageData(od,0,0);
+  c.imageSmoothingEnabled=false;c.fillStyle=C.grid;c.fillRect(ox,oy,iw,ih);c.drawImage(oc,ox,oy,iw,ih);c.strokeStyle=C.line;c.strokeRect(ox+.5,oy+.5,iw,ih);
+  S.specs.forEach(s=>{if(!s.pix||!s.vis)return;const X=ox+(s.pix.gx+.5)*cs,Y=oy+(m.ny-1-s.pix.gy+.5)*cs,r=Math.max(4,cs*.6);c.lineWidth=2;c.strokeStyle='#fff';c.strokeRect(X-r-1,Y-r-1,2*r+2,2*r+2);c.strokeStyle=s.color;c.strokeRect(X-r,Y-r,2*r,2*r);c.lineWidth=1});
+  c.fillStyle=C.ink;c.textAlign='left';c.textBaseline='top';c.font='600 13px Inter,sans-serif';let t=I.title;while(c.measureText(t).width>w-20&&t.length>4)t=t.slice(0,-2);c.fillText(t,10,9);
+  c.font='11px Inter,sans-serif';c.fillStyle=C.mut;c.textBaseline='top';c.textAlign='left';c.fillText(m.xs[0]+'',ox,oy+ih+4);c.textAlign='right';c.fillText(m.xs[m.nx-1]+'',ox+iw,oy+ih+4);c.textAlign='center';c.fillText('x',ox+iw/2,oy+ih+4);
+  c.textAlign='right';c.textBaseline='middle';c.fillText(m.ys[m.ny-1]+'',ox-4,oy+6);c.fillText(m.ys[0]+'',ox-4,oy+ih-6);c.fillText('y',ox-4,oy+ih/2);
+  const bx=ox+iw+16;
+  if(I.type==='scalar'){const bh=ih,bw=14;for(let i=0;i<bh;i++){const [r,g,b]=cmap(cm,1-i/bh);c.fillStyle=`rgb(${r},${g},${b})`;c.fillRect(bx,oy+i,bw,1.5)}c.strokeStyle=C.line;c.strokeRect(bx+.5,oy+.5,bw,bh);
+    c.fillStyle=C.mut;c.textAlign='left';c.textBaseline='middle';[[I.hi,oy+5],[(I.hi+I.lo)/2,oy+bh/2],[I.lo,oy+bh-5]].forEach(([v,y])=>c.fillText((+v.toPrecision(3))+'',bx+bw+4,y))}
+  else if(I.type==='cat'){c.textAlign='left';c.textBaseline='middle';I.cols.forEach((col,j)=>{const y=oy+8+j*20;c.fillStyle=col;c.fillRect(bx,y-6,14,12);c.fillStyle=C.ink;c.fillText(L('组分 ','Comp. ')+(j+1),bx+20,y)})}
+  c.fillStyle=C.mut;c.textAlign='right';c.textBaseline='bottom';c.font='10px Inter,sans-serif';c.fillText('MolSight · © YC APP STUDIO',w-6,h-3);
+}
+function imHit(e){const g=IM.geom,m=IM.map;if(!g||!m)return null;const r=icv.getBoundingClientRect(),gx=Math.floor((e.clientX-r.left-g.ox)/g.cs),row=Math.floor((e.clientY-r.top-g.oy)/g.cs);
+  if(gx<0||row<0||gx>=m.nx||row>=m.ny)return null;const gy=m.ny-1-row,z=Math.min(m.nz-1,+$('imZ').value||0),p=m.idx[(z*m.ny+gy)*m.nx+gx];return{gx,gy,z,p}}
+icv.addEventListener('pointermove',e=>{const h=imHit(e),I=IM.img,m=IM.map;if(!h){$('iro').textContent='—';return}const g=h.gy*m.nx+h.gx;
+  let v='';if(I){if(I.type==='scalar')v=Number.isFinite(I.v[g])?' = '+(+I.v[g].toPrecision(4)):'';else if(I.type==='cat')v=I.lab[g]>=0?' · '+L('组分 ','component ')+(I.lab[g]+1):'';else v=' · RGB'}
+  $('iro').textContent=`x ${m.xs[h.gx]}, y ${m.ys[h.gy]}${m.nz>1?', z '+m.zs[h.z]:''}${h.p<0?' · '+L('无数据','no data'):v}`});
+icv.addEventListener('click',e=>{const h=imHit(e),m=IM.map;if(!h||h.p<0)return;if(!e.shiftKey)clearPix(false);
+  const s=addSpec({name:L('像素 ','Pixel ')+`(x=${m.xs[h.gx]}, y=${m.ys[h.gy]}${m.nz>1?', z='+m.zs[h.z]:''})`,x:Array.from(m.wn),y:pixSpec(h.p),ytype:m.ytype});s.pix={gx:h.gx,gy:h.gy};s.keep=e.shiftKey;renderAll();drawImg()});
+$('imImp').onclick=()=>$('imIn').click();$('imIn').onchange=e=>{importMap([...e.target.files]);e.target.value=''};
+['imMode','imBase','imCmap','imAuto','imZ','b1a','b1b','b2a','b2b','b3a','b3b','imK'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='imCmap'&&IM.img&&IM.img.type!=='km'){drawImg();return}computeImage()}));
+['imMin','imMax'].forEach(id=>$(id).addEventListener('change',()=>{$('imAuto').checked=false;computeImage()}));
+$('imZ').addEventListener('input',computeImage);
+document.querySelectorAll('.bandrow button[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b;$('b'+k+'a').value=Math.round(S.v.x1);$('b'+k+'b').value=Math.round(S.v.x0);computeImage()});
+$('imGo').onclick=()=>{if(!IM.map)return toast(L('请先导入成像数据','Import imaging data first'));computeImage()};
+$('imMean').onclick=()=>{if(!IM.map)return toast(L('请先导入成像数据','Import imaging data first'));addMean()};
+$('imClr').onclick=()=>{S.specs=S.specs.filter(s=>!s.pix);if(S.act>=S.specs.length)S.act=S.specs.length-1;renderAll();drawImg()};
+$('imPng').onclick=()=>{if(!IM.img)return;drawImg();icv.toBlob(b=>{if(b)save('molsight_image.png',b,()=>{$('mTitle').textContent=L('图片','Image');$('mBody').innerHTML='<img alt="">';$('mBody').querySelector('img').src=icv.toDataURL('image/png');$('modal').classList.add('on')})},'image/png')};
+new ResizeObserver(()=>{if(S.img)drawImg()}).observe($('ipane'));
+imRows();
+
+/* ---------- i18n, help, contact, tip ---------- */
+const EN={"成像": "Imaging", "导入成像数据": "Import imaging data", "支持：① 宽表 CSV/TXT：首行 x, y[, z], 波数1, 波数2…，每行一个像素；② 长表：x, y[, z], wavenumber, intensity；③ ENVI 高光谱：.hdr 与数据文件一起选中；④ 多个单点光谱文件，文件名含坐标（如 P_x10_y25.spa）。": "Supported: ① wide CSV/TXT — header x, y[, z], wn1, wn2…, one pixel per row; ② long table — x, y[, z], wavenumber, intensity; ③ ENVI hyperspectral — select the .hdr together with its data file; ④ several single-point spectrum files with coordinates in their names (e.g. P_x10_y25.spa).", "成像方式": "Image type", "峰面积": "Band area", "峰高": "Peak height", "峰面积比 (波段1 / 波段2)": "Area ratio (band 1 / band 2)", "与当前谱相关度": "Correlation with active spectrum", "RGB 三波段合成": "RGB three-band composite", "K-means 组分聚类": "K-means component clustering", "波段 1 / R": "Band 1 / R", "波段 2 / G": "Band 2 / G", "波段 3 / B": "Band 3 / B", "用当前视图": "Use current view", "组分数 K": "Components K", "按光谱形状聚类，组分平均谱会加入谱图列表": "Clusters by spectral shape; component mean spectra are added to the list", "波段两端线性基线": "Linear baseline across band", "色标": "Colormap", "灰度": "Grayscale", "自动对比度": "Auto contrast", "下限": "Min", "上限": "Max", "Z 层": "Z slice", "生成图像": "Generate image", "加入平均光谱": "Add mean spectrum", "清除选点": "Clear picked pixels", "导出图像 PNG": "Export image PNG", "点击图像中的像素查看该点光谱；Shift+点击保留多个点叠加对比。参数修改后图像自动刷新。成像计算统一在吸光度域进行。": "Click a pixel to view its spectrum; Shift+click keeps several for comparison. The image refreshes when settings change. Imaging is computed in the absorbance domain.", "反射率 %R": "Reflectance %R", "Kubelka-Munk / 光声 PAS": "Kubelka-Munk / Photoacoustic", "FTIR 成像 Imaging": "FTIR Imaging", "FTIR 谱图查看器": "FTIR Spectrum Viewer", "Y 自动": "Auto Y", "↶ 上一视图": "↶ Back", "一阶导数相关": "1st-derivative correlation", "三次样条": "Cubic spline", "上一视图 (右键)": "Previous view (right-click)", "上下拖动当前谱 (M)": "Drag active spectrum up/down (M)", "不对称 p": "Asymmetry p", "仅比对当前视图范围": "Current view range only", "以当前 ALS 参数生成锚点，再手动拖动微调": "Generate anchors from current ALS settings, then drag to fine-tune", "偏移=0, 倍率=1": "Offset = 0, scale = 1", "全谱": "Full", "全谱 (双击)": "Full range (double-click)", "全谱相关 ·": "full-spectrum correlation ·", "全部谱图": "All spectra", "关闭": "Close", "内置化合物库": "Built-in compound library", "加入当前谱": "Add active spectrum", "加载示例": "Load demo", "化合物英文名": "Compound name (English)", "可能归属 (参考)": "Possible assignment (indicative)", "名称(默认谱图名)": "Name (default: spectrum name)", "吸光度 A": "Absorbance A", "图上显示峰位标签": "Show peak labels on plot", "在线数据库": "Online databases", "基线": "Baseline", "基线锚点": "Anchors", "堆叠": "Stack", "复位": "Reset", "复制峰表": "Copy peak table", "容差 ±": "Tolerance ±", "导入库 JSON": "Import library JSON", "导出": "Export", "导出为处理后（扣基线、偏移、倍率）的可见谱图。下载不可用时会弹出窗口供复制或右键另存。": "Exports visible spectra after processing (baseline, offset, scale). If downloads are unavailable, a window opens for copying or right-click saving.", "导出图片 PNG": "Export PNG image", "导出处理后数据 CSV": "Export processed CSV", "导出峰表 CSV": "Export peak table CSV", "导出库 JSON": "Export library JSON", "峰位匹配 ·": "peak matching ·", "峰表": "Peak table", "峰高": "Height", "平滑度 log λ": "Smoothness log λ", "平移": "Pan", "归一": "Normalize", "当前视图内最大峰归一": "Normalize tallest peak in view to 1", "当前谱图（基线/标峰/移动都作用于它）": "Active spectrum (baseline, peaks and moving apply to it)", "手动 · 锚点": "Manual · anchors", "手动基线锚点 (B)": "Manual baseline anchors (B)", "手动标峰 (P)": "Manual peak picking (P)", "手动标峰模式": "Manual peak mode", "手动模式：点击谱线附近自动吸附到局部峰顶；单击已有峰位删除。峰表在图下方，含官能团参考归属。": "Manual mode: click near a trace to snap to the local maximum; click an existing peak to delete it. The peak table below the plot lists indicative group assignments.", "打开文件": "Open files", "批量导入参考谱文件": "Import reference files", "把当前基线设置应用到全部谱图": "Apply this baseline setting to all spectra", "拖动平移视图": "Drag to pan the view", "拖选波数范围放大 (Z)": "Drag a wavenumber range to zoom (Z)", "拖选缩放": "Zoom", "插值": "Interpolation", "操作：单击峰（或峰位标签、峰表行）=显示该峰可能的基团；拖选=放大该波数段；滚轮=以光标为中心缩放（Shift+滚轮缩放 Y）；双击=全谱；右键=上一视图。启动时载入的三条谱为合成示例数据。": "Tips: click a peak (or its label / table row) to see possible groups; drag to zoom a range; wheel zooms around the cursor (Shift+wheel for Y); double-click = full range; right-click = previous view. The three spectra loaded at start are synthetic demo data.", "支持 Bruker OPUS (.0/.1…)、Thermo OMNIC .spa、Galactic .spc、JCAMP-DX (.jdx/.dx)、CSV/TXT/DPT。拖入文件即可叠加。": "Reads Bruker OPUS (.0/.1…), Thermo OMNIC .spa, Galactic .spc, JCAMP-DX (.jdx/.dx) and CSV/TXT/DPT. Drop files to overlay.", "方法": "Method", "无": "None", "显示": "Display", "最多": "Max", "最小间距 cm⁻¹": "Min. spacing cm⁻¹", "未经版权人书面许可，不得复制、修改、分发或用于商业用途。": "No copying, modification, redistribution or commercial use without written permission of the copyright holder.", "条": "entries", "松开以加载谱图文件": "Release to load spectrum files", "标峰": "Peaks", "框选含 Y": "Box zoom incl. Y", "检测前平滑": "Smooth before detection", "检索": "Search", "检索当前谱": "Search active spectrum", "波数 cm⁻¹": "Wavenumber cm⁻¹", "清空": "Clear", "清除全部": "Clear all", "清除当前谱": "Clear active", "清除锚点": "Clear anchors", "点击卡片=设为当前谱图。偏移=整体提高/降低；倍率=峰高缩放。也可用「移动谱图」模式在图上上下拖动（Shift+拖动=缩放峰高），或键盘 ↑↓ / + −。": "Click a card to make it active. Offset shifts the whole trace up/down; scale changes peak height. You can also drag in “Move” mode (Shift+drag = scale) or use the keys ↑↓ / + −.", "点数": "Points", "用当前谱的峰位（没有则先自动标峰）比对库中特征峰。点击结果可在图上叠加参考峰位。": "Matches the active spectrum’s peaks (auto-picked if none) against library bands. Click a result to overlay its reference bands.", "由 ALS 生成可调锚点": "Anchors from ALS", "相关系数": "Correlation", "种": "compounds", "移动谱图": "Move", "算法": "Method", "线性": "Linear", "缩小": "Zoom out", "缩小 2×": "Zoom out 2×", "自动 · ALS 非对称最小二乘": "Auto · ALS (asymmetric least squares)", "自动 · Rubberband 凸包": "Auto · Rubberband (convex hull)", "自动 · 迭代多项式": "Auto · iterative polynomial", "自动标峰 (当前谱, 视图范围)": "Auto-pick (active, view range)", "自动错开叠放": "Offset traces automatically", "自建谱库": "User library", "谱图": "Spectra", "谱库检索": "Library", "进入锚点模式": "Enter anchor mode", "透过率 %T": "Transmittance %T", "锚点模式：点击空白处加锚点（自动吸附谱线），拖动锚点可移动，单击锚点删除。": "Anchor mode: click empty space to add an anchor (snaps to the trace), drag to move, click an anchor to delete.", "阈值 (显著度 %)": "Threshold (prominence %)", "阶数": "Order", "预览原始谱 + 基线": "Preview raw + baseline", "高波数在左": "High wavenumber left", "FTIR 谱图查看 · 基线校正 · 标峰与基团归属 · 谱库检索":"FTIR viewing · baseline correction · peak assignment · library search","开发者：YU CHEN（陈聿）": "Developed by YU CHEN (陈聿)", "? 帮助": "? Help", "☕ 打赏": "☕ Tip", "✉ 联系我": "✉ Contact me", "清空全部谱图": "Clear all spectra", "点「打开文件」或把 FTIR 谱图文件拖到这里": "Click “Open files” or drop FTIR files here", "可同时打开多个文件叠加对比": "Open several files at once to overlay and compare", "单击峰=显示可能的基团 · 拖选=放大 · 滚轮=缩放（Shift=Y）· 双击=全谱 · 右键=上一视图": "Click a peak = possible groups · drag = zoom · wheel = zoom (Shift = Y) · double-click = full range · right-click = previous view", "帮助": "Help", "联系我": "Contact me", "打赏": "Tip"};
+const HELP={zh:"<div class=\"help\">\n<h3>1. 打开谱图</h3><ul><li>点「打开文件」或直接把文件拖进窗口，可一次多选，自动叠加。</li><li>支持 Bruker OPUS (.0/.1…)、Thermo OMNIC .spa、Galactic .spc、JCAMP-DX (.jdx/.dx)、CSV/TXT/DPT；多列 CSV 每列一条谱。</li><li>每条谱的 Y 类型（A / %T / T / 其他）会自动识别，可在卡片中修改；顶部「显示」可在吸光度与透过率之间切换。</li></ul>\n<h3>2. 查看与缩放</h3><ul><li>拖选缩放：在图上拖出一段波数即放大；勾「框选含 Y」可同时缩放 Y。</li><li>滚轮以光标为中心缩放，Shift+滚轮缩放 Y；双击回到全谱；右键或「上一视图」返回。</li><li>「平移」模式拖动视图；「Y 自动」开启时 Y 轴随可见范围自动调整。</li></ul>\n<h3>3. 多谱叠加与调整</h3><ul><li>点卡片或点图上谱线即设为「当前谱」，工具栏会显示其名称，线条加粗。</li><li>偏移=整体上下移动，倍率=峰高缩放，可用滑块、输入框、「移动谱图」模式拖动（Shift+拖动改倍率）或键盘 ↑↓ / + −。</li><li>「堆叠」自动错开，「归一」把视图内最高峰归一，「复位」清零。</li></ul>\n<h3>4. 基线校正</h3><ul><li>自动：ALS（调 λ 平滑度与 p 不对称度）、Rubberband 凸包、迭代多项式。</li><li>手动锚点：在无吸收处点击加点，拖动移动，单击删除；三次样条或线性插值。</li><li>「由 ALS 生成可调锚点」先自动布点再微调；可一键应用到全部谱图。</li></ul>\n<h3>5. 标峰与基团归属</h3><ul><li>自动标峰：按显著度阈值和最小间距检测当前视图内的峰。</li><li>手动标峰：「标峰」模式下点击谱线，自动吸附峰顶；再点删除。</li><li>单击任意峰、峰位标签或峰表行，弹出该峰可能的基团/振动，以及内置库中在此有峰的物质。</li></ul>\n<h3>6. 谱库检索</h3><ul><li>内置库：40 余种常见聚合物、涂料树脂、有机硅、溶剂和污染物，按峰位匹配打分；点击结果叠加参考峰位。</li><li>自建库：把自己的参考谱加入或批量导入，用全谱相关或一阶导数相关检索；库保存在本浏览器中，请用 JSON 导出备份。</li><li>在线：NIST WebBook、SpectraBase、SDBS 快捷链接。</li></ul>\n<h3>7. 显示模式</h3><ul><li>透过率 %T、吸光度 A（反射数据即 log(1/R)）、反射率 %R、Kubelka-Munk / 光声 PAS，可在顶部「显示」切换；每条谱的原始 Y 类型在卡片中设置（含 %R、R、KM、PAS），程序按 T/R ↔ A ↔ KM 自动换算。</li><li>光声 PAS 与「其他」类型不做换算，按原值显示。</li></ul><h3>8. FTIR 成像</h3><ul><li>「显示」选「FTIR 成像」，左侧切到「成像」面板导入面扫描 / 红外显微成像数据（宽表 CSV、长表、ENVI、或文件名带坐标的单点谱）；支持 z 方向分层。</li><li>成像方式：峰面积、峰高、峰面积比、与当前谱相关度、RGB 三波段合成、K-means 组分聚类，生成假彩色化学分布图，可调色标与对比度。</li><li>点击像素查看该点光谱（Shift 多点对比）；K-means 的各组分平均谱自动加入谱图列表，可继续做基线、标峰和谱库检索。</li></ul><h3>9. 导出</h3><ul><li>PNG 图片、处理后数据 CSV、峰表 CSV。</li></ul>\n<h3>快捷键</h3><ul><li>Z 缩放 · M 移动谱图 · B 基线锚点 · P 标峰 · Esc 退出模式 · Backspace 上一视图 · ↑↓ 偏移 · + − 倍率</li></ul>\n<p class=\"hint\">所有数据只在本地浏览器中处理，不会上传。基团归属与库匹配仅供参考，结论请结合标样确认。</p></div>",en:"<div class=\"help\">\n<h3>1. Open spectra</h3><ul><li>Click “Open files” or drop files onto the window; multiple files overlay automatically.</li><li>Reads Bruker OPUS (.0/.1…), Thermo OMNIC .spa, Galactic .spc, JCAMP-DX (.jdx/.dx) and CSV/TXT/DPT; each column of a multi-column CSV becomes a spectrum.</li><li>The Y type (A / %T / T / other) is detected per spectrum and can be changed on its card; “Display” switches between absorbance and transmittance.</li></ul>\n<h3>2. View and zoom</h3><ul><li>Zoom mode: drag across a wavenumber range to zoom; tick “Box zoom incl. Y” to zoom Y too.</li><li>Mouse wheel zooms around the cursor, Shift+wheel zooms Y; double-click for the full range; right-click or “Back” returns to the previous view.</li><li>Pan mode drags the view; with “Auto Y” on, the Y axis fits the visible range.</li></ul>\n<h3>3. Overlay and adjust</h3><ul><li>Click a card or a trace to make it the active spectrum; its name shows in the toolbar and its line is drawn thicker.</li><li>Offset moves the trace up/down, scale changes peak height — via sliders, inputs, Move mode (Shift+drag to scale) or keys ↑↓ / + −.</li><li>“Stack” offsets traces, “Normalize” scales the tallest peak in view to 1, “Reset” clears.</li></ul>\n<h3>4. Baseline correction</h3><ul><li>Automatic: ALS (smoothness λ, asymmetry p), Rubberband convex hull, iterative polynomial.</li><li>Manual anchors: click band-free regions to add, drag to move, click to delete; cubic-spline or linear interpolation.</li><li>“Anchors from ALS” places anchors automatically for fine-tuning; settings can be applied to all spectra.</li></ul>\n<h3>5. Peaks and group assignment</h3><ul><li>Auto-pick finds peaks in the current view by prominence threshold and minimum spacing.</li><li>Manual mode: click a trace to snap to the peak top; click again to remove.</li><li>Click any peak, label or table row to see possible functional groups / vibrations and library compounds with a band there.</li></ul>\n<h3>6. Library search</h3><ul><li>Built-in library: 40+ common polymers, coating resins, silicones, solvents and contaminants, scored by peak matching; click a hit to overlay its bands.</li><li>User library: add or batch-import your own references and search by full-spectrum or first-derivative correlation. It is stored in this browser — export JSON to back it up.</li><li>Online: quick links to NIST WebBook, SpectraBase and SDBS.</li></ul>\n<h3>7. Display modes</h3><ul><li>Transmittance %T, absorbance A (log(1/R) for reflectance data), reflectance %R, and Kubelka-Munk / photoacoustic, switched with “Display”. Set each spectrum’s original Y type on its card (incl. %R, R, KM, PAS); T/R ↔ A ↔ KM are converted automatically.</li><li>Photoacoustic and “Other” data are shown as is, without conversion.</li></ul><h3>8. FTIR imaging</h3><ul><li>Choose “FTIR Imaging” in Display and import area-scan / IR-microscope data in the Imaging panel (wide CSV, long table, ENVI, or point spectra with coordinates in file names); z slices are supported.</li><li>Image types: band area, peak height, area ratio, correlation with the active spectrum, RGB three-band composite and K-means clustering — false-colour chemical maps with adjustable colormap and contrast.</li><li>Click a pixel to view its spectrum (Shift for several); K-means component mean spectra are added to the list for baseline, peak and library work.</li></ul><h3>9. Export</h3><ul><li>PNG image, processed data CSV, peak table CSV.</li></ul>\n<h3>Shortcuts</h3><ul><li>Z zoom · M move · B anchors · P peaks · Esc exit mode · Backspace previous view · ↑↓ offset · + − scale</li></ul>\n<p class=\"hint\">All data is processed locally in your browser and never uploaded. Assignments and library matches are indicative; confirm with reference standards.</p></div>"};
+const QR='assets/wechat-tip.jpg',MAIL='ycappstudio@gmail.com';
+const STAT=[];
+(function collect(){const skip=new Set(['list','pkBody','libRes','uRes','libDet','links','actChip','ro','pop','toast','mBody','mTitle','nSpec','libN','uN','pkFor']);
+  const walk=n=>{if(n.nodeType===1){if(skip.has(n.id)||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;
+      for(const at of['title','placeholder'])if(n.hasAttribute(at)&&/[\u4e00-\u9fff]/.test(n.getAttribute(at)))STAT.push({n,at,zh:n.getAttribute(at)});
+      n.childNodes.forEach(walk)}
+    else if(n.nodeType===3&&/[\u4e00-\u9fff]/.test(n.nodeValue)){const v=n.nodeValue,m=v.match(/^(\s*)([\s\S]*?)(\s*)$/);STAT.push({n,pre:m[1],zh:m[2],post:m[3]})}};
+  walk(document.body)})();
+function applyStatic(){for(const o of STAT){const t=LANG==='zh'?o.zh:(EN[o.zh]??o.zh);if(o.at)o.n.setAttribute(o.at,t);else o.n.nodeValue=o.pre+t+o.post}
+  document.documentElement.lang=LANG==='zh'?'zh-CN':'en';document.title=L('MolSight · FTIR 谱图查看器','MolSight · FTIR Spectrum Viewer');
+  $('selLang').value=LANG;const bd=$('btnDonate'),bk=$('btnKofi');if(bd)bd.style.display=LANG==='zh'?'':'none';if(bk)bk.style.display=LANG==='zh'?'none':'inline-flex';if(IM.map||S.img)drawImg()}
+function setLang(l){LANG=l;try{localStorage.setItem('ftir_lang',l)}catch(e){}applyStatic();hidePop();setMode(S.mode);renderAll();renderHits(hits);renderLinks();$('modal').classList.remove('on')}
+$('selLang').onchange=e=>setLang(e.target.value);
+function modal(title,html){$('mTitle').textContent=title;$('mBody').innerHTML=html;$('modal').classList.add('on')}
+$('btnHelp').onclick=()=>modal(L('MolSight 使用说明','MolSight — how to use'),HELP[LANG]);
+if($('btnDonate'))$('btnDonate').onclick=()=>{modal('打赏支持','<p>如果 MolSight 对你有帮助，欢迎微信扫码打赏，支持 YC APP STUDIO 继续开发 🙏</p><img class="qr" alt="微信赞赏码">');$('mBody').querySelector('img').src=QR};
+function contact(){modal(L('联系我','Contact me'),`<div class="cform"><p style="margin:0">${L('问题反馈、功能建议或合作，请发邮件至：','For bug reports, feature requests or collaboration, email:')}</p>
+  <div class="row"><span class="mail">${MAIL}</span><button id="cCopy">${L('复制地址','Copy address')}</button></div>
+  <input type="text" id="cSub" placeholder="${L('主题','Subject')}" value="${L('MolSight 反馈','MolSight feedback')}">
+  <textarea id="cBody" placeholder="${L('内容','Message')}"></textarea>
+  <div class="row"><a class="btnlink tip" id="cSend" href="#">${L('用邮件程序发送','Send with email app')}</a></div>
+  <p class="hint">${L('若未弹出邮件程序，请复制地址后用你的邮箱直接发送。','If no email app opens, copy the address and send from your own mailbox.')}</p></div>`);
+  const upd=()=>{$('cSend').href='mailto:'+MAIL+'?subject='+encodeURIComponent($('cSub').value)+'&body='+encodeURIComponent($('cBody').value)};upd();
+  $('cSub').oninput=upd;$('cBody').oninput=upd;
+  $('cCopy').onclick=async()=>{try{await navigator.clipboard.writeText(MAIL);toast(L('已复制','Copied'))}catch(e){toast(MAIL)}}}
+$('btnContact').onclick=contact;$('ftContact').onclick=e=>{e.preventDefault();contact()};
+applyStatic();$('disp').value=S.disp;
+
+S.v=null;full();S.hist=[];
+renderAll();
+}
+</script>
+</body></html>
