@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <title>Light &amp; Motion</title>
-<meta name="claude:search" content="A phone-first video editor by YC APP STUDIO, similar to CapCut. Import videos, photos and music, cut and reorder them on a multi-track timeline, then add transitions, speed curves, filters, color tools, effects, text, captions, stickers, picture in picture, 1,500 fonts, masks, green screen, keyframes, voice changers and original music, and export an MP4. Dark interface with a crescent and play logo. Everything runs on the device.">
+<meta name="claude:search" content="A phone-first video editor by YC APP STUDIO, similar to CapCut. Import videos, photos and music, cut and reorder them on a multi-track timeline, then add transitions, speed curves, filters, color tools, effects, text, captions, stickers, picture in picture, 1,500 fonts, masks, green screen, keyframes, voice changers and original music, and export an MP4. Dark interface with a glowing play-triangle logo with a ribbon of light. Everything runs on the device.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="description" content="Light & Motion - a multi-track video editor that runs on your phone. Videos never leave your device.">
 <meta name="author" content="YC APP STUDIO">
@@ -32,9 +32,10 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 /* home */
 #home{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(var(--st) + 20px) 20px calc(var(--sb) + 16px)}
 #home .mid{margin:auto 0;width:100%;max-width:400px;padding:12px 0;text-align:center}
-#home .logo{width:92px;height:92px;display:block;margin:0 auto 14px}
+#home .logo{width:112px;height:112px;display:block;margin:0 auto 14px}
 #home h1{font-size:34px;line-height:1.08;font-weight:600;letter-spacing:-.015em;margin:0}
 #home .cn{font-size:22px;color:#d2ccbd;letter-spacing:.18em;margin:8px 0 20px .18em}
+#lang{align-self:flex-end;display:flex;background:var(--tile);border-radius:22px;padding:3px;flex:none}#lang button{min-height:40px;border-radius:19px;padding:0 16px;font-size:15px;color:var(--mute)}#lang button.on{background:var(--cream);color:#16181d;font-weight:600}#top #el{font-size:14px;font-weight:600;min-width:44px;padding:0 8px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cards button{min-height:92px;border-radius:18px;font-size:17px;font-weight:600;display:grid;place-items:center;align-content:center;gap:8px}.cards svg{width:30px!important;height:30px!important}
 #drafts{margin-top:22px;text-align:left}#drafts h2{font-size:16px;font-weight:600;margin:0 0 8px}
 .dr{display:flex;align-items:center;gap:12px;width:100%;padding:8px 0;border-top:1px solid #262a31}.dr .go{flex:1;display:flex;gap:12px;align-items:center;padding:0;text-align:left;min-height:56px}.dr img,.dr i{width:56px;height:56px;object-fit:cover;border-radius:10px;background:var(--tile);flex:none}.dr b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dr small{color:var(--mute);font-size:13.500px}
@@ -95,18 +96,19 @@ dialog h2{margin:0 0 10px;font-size:21px;font-weight:600}dialog p{margin:0 0 14p
 </head>
 <body>
 <section id="home">
+ <div id="lang" role="group" aria-label="Language 语言"><button data-l="en" lang="en">English</button><button data-l="zh" lang="zh-CN">中文</button></div>
  <div class="mid">
-  <svg class="logo" viewBox="0 0 320 320" role="img" aria-label="Light &amp; Motion"><rect width="320" height="320" rx="72" fill="#272c33"/><circle cx="160" cy="160" r="107" fill="#121317"/><path d="M160 53a107 107 0 0 0 0 214Q92 160 160 53Z" fill="#ebe5d6"/><path d="M168 118l66 42-66 42z" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round"/></svg>
+  <img class="logo" src="assets/logo.png" width="112" height="112" alt="Light &amp; Motion">
   <h1>Light &amp; Motion</h1><p class="cn" lang="zh">流影</p>
   <div class="cards"><button class="pri" id="new"></button><button class="sec" id="auto"></button></div>
   <div id="drafts"></div>
   <p class="note" id="priv"></p>
  </div>
  <nav id="links"></nav>
- <div class="by">BY YC APP STUDIO<br>© 2026 YC APP STUDIO · V1.0.2</div>
+ <div class="by">BY YC APP STUDIO<br>© 2026 YC APP STUDIO · V1.0.4</div>
 </section>
 <section id="ed" hidden>
- <header id="top"><button id="back"></button><button id="eh"></button><span class="sp"></span><button id="res"></button><button id="save" class="pri"></button></header>
+ <header id="top"><button id="back"></button><button id="eh"></button><button id="el"></button><span class="sp"></span><button id="res"></button><button id="save" class="pri"></button></header>
  <div id="stage"><canvas id="view"></canvas><div id="box" hidden><i id="hnd"></i></div><div class="gd" id="gx" hidden></div><div class="gd" id="gy" hidden></div><div class="tip" id="tip" hidden></div></div>
  <div id="bar"><div id="clk"></div><div><button id="play"></button></div><div><button id="kf"></button><button id="undo"></button><button id="redo"></button><button id="full"></button></div></div>
  <div id="grip"></div>
