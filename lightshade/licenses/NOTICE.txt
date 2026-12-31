@@ -1,0 +1,26 @@
+Light & Shade - (c) 2026 YC APP STUDIO
+
+models/   LaMa (big-lama), "Resolution-robust Large Mask Inpainting with Fourier Convolutions",
+          Roman Suvorov et al. Apache License 2.0. https://github.com/advimman/lama
+          Changed: converted from an ONNX FP16 export (npm @fytbob/ai-models 1.0.0), fixed to
+          256/384/512 px inputs, weights stored as int8 and FP16, split into parts.
+ort/      ONNX Runtime Web, Microsoft Corporation. MIT License.
+assets/sample.jpg  Photo by Rachel Michetti, CC0 (from scikit-image sample data).
+fonts/    Open-license fonts, SIL Open Font License 1.1 (OFL-1.1.txt): Noto Serif SC (Google), Ma Shan Zheng,
+          ZCOOL XiaoWei, ZCOOL KuaiLe, Playfair Display, Great Vibes, Bebas Neue (Dharma Type).
+          Changed: the four Chinese fonts are reduced to common simplified characters and joined into one
+          WOFF2 file each. The three Latin fonts are the unmodified Latin files from Fontsource.
+models/person.bin   MODNet photographic portrait matting, Zhanghan Ke et al. Apache License 2.0 (code, models and demos).
+                    https://github.com/ZHKKKe/MODNet  Changed: ONNX weights stored as FP16.
+models/object.bin   U2-Net-p, Xuebin Qin et al. Apache License 2.0. https://github.com/xuebinqin/U-2-Net
+                    Changed: ONNX weights stored as FP16.
+models/face*.bin    MediaPipe Face Detection (short range) and Face Mesh, Google LLC. Apache License 2.0.
+                    https://github.com/google-ai-edge/mediapipe  Changed: converted from TFLite to ONNX, FP16 weights.
+                    The Apache License 2.0 text is in LaMa-Apache-2.0.txt.
+models/sky.bin      Sky-Segmentation-and-Post-processing, xiongzhu666. MIT License (Sky-Segmentation-MIT.txt).
+                    https://github.com/xiongzhu666/Sky-Segmentation-and-Post-processing  Changed: converted from ncnn to ONNX.
+models/detail.bin   Real-ESRGAN realesr-general-x4v3, Xintao Wang et al. BSD 3-Clause License (Real-ESRGAN-BSD-3.txt).
+                    https://github.com/xinntao/Real-ESRGAN  Changed: the two released weight files are averaged,
+                    converted to ONNX, FP16 weights.
+skies/              40 original skies, rendered by YC APP STUDIO. (c) 2026 YC APP STUDIO.
+fonts/ (V1.6)        8 more Chinese and 45 more Latin open fonts, SIL Open Font License 1.1. Full list in FONTS.txt.

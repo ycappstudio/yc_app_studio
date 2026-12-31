@@ -1,0 +1,57 @@
+Fonts added in V1.6. All: SIL Open Font License 1.1 (OFL-1.1.txt).
+Latin fonts are the unmodified Latin WOFF2 files from Fontsource.
+The Chinese fonts are reduced to common simplified characters and carry other internal names.
+
+Coiny: Copyright 2015 Marcelo Magalhaes (marcelommp@gmail.com @marcelommp)
+Wanted Sans: Copyright 2024 The Wanted Sans Project Authors (https://github.com/wanteddev/wanted-sans)
+Pretendard: Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard), with Reserved Font Name Pretendard.
+Asta Sans: Copyright 2024 The Asta Sans Project Authors (https://github.com/42dot/Asta-Sans).
+Zeyada: Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)
+Tiny5: Copyright 2022-2024 The Tiny5 Project Authors (https://github.com/Gissio/font_tiny5)
+Redaction: Copyright 2019 The Redaction Project Authors (https://github.com/jeremymickel/Redaction)
+Bagel Fat One: Copyright 2022 The Bagel Fat Project Authors (https://github.com/JAMO-TYPEFACE/BagelFat)
+Google Sans: Copyright 2025 The Google Sans Project Authors (https://github.com/googlefonts/googlesans)
+Allison: Copyright 2020 The Allison Project Authors (https://github.com/googlefonts/allison)
+Cardo: Copyright (c) 2002-2011, David J. Perry (hospes02@scholarsfonts.net)
+Albert Sans: Copyright 2021 The Albert Sans Project Authors (https://github.com/usted/Albert-Sans)
+Gabarito: Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
+Petrona: Copyright 2019 The Petrona Project Authors (https://github.com/RingoSeeber/Petrona)
+National Park: Copyright 2025 The National Park Project Authors (https://github.com/benhoepner/National-Park)
+Figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+Andika: Copyright (c) 2004-2022 SIL International  (http://www.sil.org/) with Reserved Font Names "Andika" and "SIL".
+Yarndings 12: Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-yarndings)
+Jacquarda Bastarda 9: Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jacquarda-bastarda)
+Advent Pro: Copyright 2018 The Advent Pro Project Authors (https://github.com/googlefonts/Advent)
+Afacad: Copyright 2023 The Afacad Project Authors (https://github.com/Dicotype/Afacad)
+Alan Sans: Copyright 2025 The Alan Sans Project Authors (https://github.com/alan-eu/Alan-Sans)
+Akt: Copyright 2024 The Akt Project Authors (https://github.com/dimgrenev/akt)
+Xmind: Copyright 2025 The Xmind Project Authors (https://github.com/lamzhonghang/xmind)
+ABeeZee: Copyright 2011 The ABeeZee Project Authors (https://github.com/googlefonts/abeezee), with Reserved Font Name 'ABeeZee'
+Stack Sans Headline: Copyright 2025 The Stack Sans Project Authors (https://github.com/DylanYoungKoto/Stack-Sans)
+Valley Sans: Copyright 2026 The Valley Sans Project Authors (https://github.com/HelsinkiTypeStudio/valley-sans)
+Micro 5: Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-micro)
+Leon Sans: Copyright 2019 The Leon Sans Project Authors (https://github.com/cmiscm/leonsansfont)
+Agrave Pro: Copyright 2026 The Agràve Pro Project Authors (https://github.com/daanjobsis/agrave-pro)
+Lancelot: Copyright (c) 2011, Marion Kadi (www.marion.korkork.com),  with Reserved Font Name Lancelot.
+Reenie Beanie: Copyright (c) 2010, James Grieshaber (james@typeco.com)
+Allo: Copyright 2026 Josh Puckett (https://joshpuckett.me) Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Fruktur: Copyright 2022 The Fruktur Project Authors (https://github.com/SorkinType/Fruktur)
+PT Sans: Copyright (c) 2010, ParaType Ltd. (http://www.paratype.com/public), with Reserved Font Names "PT Sans" and "ParaType".
+PT Serif: Copyright (c) 2010, ParaType Ltd. (http://www.paratype.com/public), with Reserved Font Names "PT Sans", "PT Serif" and "ParaType".
+Turret Road: Copyright 2018 The Turret Road Project Authors (https://github.com/noponies/turret-road)
+Geomini: Copyright 2026 The Geomini Project Authors (https://github.com/fontbob/geomini)
+Nabla: Copyright 2022 The Nabla Project Authors (https://github.com/justvanrossum/nabla)
+Tektur: Copyright 2023 The Tektur Project Authors (https://www.github.com/hyvyys/Tektur)
+Griffy: Copyright (c) 2012, Font Diner (www.fontdiner.com), with Reserved Font Name "Griffy".
+Snowburst One: Copyright (c) 2012 by Sorkin Type Co (www.sorkintype.com), with Reserved Font Name 'Snowburst'
+Festive: Copyright 2015 The Festive Pro Project Authors (https://github.com/googlefonts/festive)
+Gochi Hand: Copyright (c) 2011, Juan Pablo del Peral (juandelperal@htfonts.com),  with Reserved Font Names "Gochi" and "Gochi Hand"
+Encode Sans: Copyright 2020 The Encode Project Authors (https://github.com/thundernixon/Encode-Sans), with Reserved Font Name "Encode Sans”.
+LXGW WenKai: Copyright 2021-2026 LXGW (https://github.com/lxgw/LxgwWenKai) Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
+Smiley Sans: Copyright (c) 2022--2024, atelierAnchor <https://atelier-anchor.com>, with Reserved Font Name <Smiley> and <得意黑>.
+NotoSansSC: (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+ZCOOLQingKeHuangYou: Copyright 2018 The ZCOOL QingKe HuangYou Project Authors (https://www.github.com/googlefonts/zcool-qingke-huangyou)
+LXGWMarkerGothic: Copyright 2024 The LXGW Marker Gothic Project Authors (https://github.com/lxgw/LxgwMarkerGothic)
+LongCang: Copyright 2018 The LongCang Project Authors (https://github.com/googlefonts/longcang)
+LiuJianMaoCao: Copyright 2018 The Liu Jian Mao Cao Project Authors (https://www.github.com/googlefonts/liujianmaocao)
+ZhiMangXing: Copyright 2018 The ZhiMangXing Project Authors (https://github.com/googlefonts/zhimangxing)
