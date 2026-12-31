@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Tang Song Poems Scholar</title>
 <meta name="claude:search" content="An advanced edition for studying Tang and Song poems (唐诗宋词 进阶版). Tap any character for its meaning, word and line; search about 2,700 poems by form, mood, subject, season or a half-remembered line; plus the Complete Song Ci, read-aloud, recitation, writing from memory, quizzes, a line game, culture questions and project talks for AP Chinese.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#fffcf6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141f31" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="media/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="唐诗宋词"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1c24);--ink:light-dark(#14252e,#e8efec);--sub:light-dark(#4a5f69,#a3b6bb);--line:light-dark(#cfdcdc,#2a404a);--soft:light-dark(#e4f0ec,#17303a);--blue:light-dark(#174f78,#123c5c);--link:light-dark(#174f78,#8cc4e8);--red:light-dark(#b8321c,#d9543c);--ok:light-dark(#1f7a5a,#5fc79d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -1119,6 +1120,6 @@ addEventListener('submit',e=>{e.preventDefault();if(!$('#fi'))return;const L=t()
  if(!x){const any=CL.some(c=>c.s==v||c.t==v);return toast(any?L.fno(F.c):L.fun)}if(F.m.some(y=>y.x==x))return toast(L.fus);
  F.m.push({x,me:1});appTurn();vFly();if($('#fi'))$('#fi').focus()});
 if(canDir)addEventListener('pointerdown',()=>{if(!DH&&!dlg.open)pickDir(0)},{once:true});
-clauses();draw();boot();
+clauses();draw();if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));boot();
 }
 </script></body></html>
