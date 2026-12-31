@@ -1,0 +1,31 @@
+{
+ "name": "唐诗宋词 少儿版",
+ "short_name": "唐诗少儿",
+ "lang": "zh-CN",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#fffcf6",
+ "theme_color": "#b8321c",
+ "icons": [
+  {
+   "src": "media/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "media/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "media/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
