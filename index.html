@@ -238,7 +238,7 @@ img{display:block}
 const T={
  en:{langLbl:"English",tag:"Original Apps. Real Solutions. Better Living.",
    nav:{home:"Home",apps:"Apps",about:"About",news:"News",support:"Support"},contact:"Contact Us",
-   cats:{research:"Research",productivity:"Productivity",design:"Design",health:"Health",leisure:"Leisure",daily:"Daily"},
+   cats:{research:"Research",productivity:"Productivity",design:"Design",health:"Health",leisure:"Leisure",daily:"Daily",education:"Learning"},
    featured:"Featured Apps",featuredSub:"New original apps for work, study, creation and everyday life.",
    launch:"Open",stay:"Stay tuned",search:"Search apps…",noApps:"No apps in this category yet — stay tuned.",
    filter:"Filter",launched:"launched",badgeNew:"NEW",badgeUp:"UPDATE",
@@ -255,7 +255,7 @@ const T={
    newsTitle:"News"},
  zh:{langLbl:"简体中文",tag:"原创应用 · 解决实际问题 · 创造美好生活",
    nav:{home:"首页",apps:"应用工具",about:"关于我们",news:"动态资讯",support:"支持与帮助"},contact:"联系我们",
-   cats:{research:"科研工具",productivity:"生产力工具",design:"创意设计",health:"健康生活",leisure:"娱乐休闲",daily:"日常应用"},
+   cats:{research:"科研工具",productivity:"生产力工具",design:"创意设计",health:"健康生活",leisure:"娱乐休闲",daily:"日常应用",education:"学习教育"},
    featured:"精选应用",featuredSub:"不断推出原创应用，满足工作、学习、创作与生活的多样需求。",
    launch:"打开",stay:"敬请期待",search:"搜索应用…",noApps:"该分类暂无应用，敬请期待。",
    filter:"筛选",launched:"上架",badgeNew:"上架",badgeUp:"更新",
@@ -272,7 +272,7 @@ const T={
    newsTitle:"动态资讯"},
  ja:{langLbl:"日本語",tag:"オリジナルアプリ。課題を解決。暮らしをもっと豊かに。",
    nav:{home:"ホーム",apps:"アプリ",about:"概要",news:"ニュース",support:"サポート"},contact:"お問い合わせ",
-   cats:{research:"研究",productivity:"生産性",design:"デザイン",health:"健康",leisure:"娯楽",daily:"日常"},
+   cats:{research:"研究",productivity:"生産性",design:"デザイン",health:"健康",leisure:"娯楽",daily:"日常",education:"学習"},
    featured:"注目のアプリ",featuredSub:"仕事・学習・創作・暮らしに役立つオリジナルアプリを続々公開。",
    launch:"開く",stay:"お楽しみに",search:"アプリを検索…",noApps:"このカテゴリのアプリは準備中です。",
    filter:"フィルター",launched:"公開",badgeNew:"NEW",badgeUp:"更新",
@@ -295,9 +295,10 @@ const IC={
  design:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.7 0-1.3-1.2-1.6-1.2-2.8 0-.8.7-1.5 1.5-1.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3Z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg>',
  health:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6a5 5 0 0 0-8.8-3.2A5 5 0 0 0 3.2 8.6c0 4.2 5.4 8 8.8 10.4 3.4-2.4 8.8-6.2 8.8-10.4Z"/><path d="M3.8 12.5H9l1.6-3 2 5 1.3-2.5h5.3"/></svg>',
  leisure:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18.5" cy="14" r="1"/></svg>',
- daily:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>'
+ daily:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>',
+ education:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C10 4.5 6.5 4.3 4 5v13c2.5-.7 6-.5 8 1 2-1.5 5.5-1.7 8-1V5c-2.5-.7-6-.5-8 1Z"/><path d="M12 6v14"/></svg>'
 };
-const CATKEYS=[['research','blue'],['productivity','blue'],['design','red'],['health','red'],['leisure','blue'],['daily','blue']];
+const CATKEYS=[['research','blue'],['productivity','blue'],['design','red'],['health','red'],['leisure','blue'],['daily','blue'],['education','red']];
 
 // ===== APP registry =====
 // To add an app: add an entry with cat (one of the CATKEYS) + added date (YYYY-MM-DD).
@@ -316,6 +317,13 @@ const APPS=[
      zh:"FTIR 谱图查看、基线校正、叠加、峰标注与化合物库检索。",
      ja:"FTIR スペクトルの表示、ベースライン補正、重ね合わせ、ピーク表示、化合物ライブラリ検索。"},
   tags:{en:["Spectroscopy","FTIR"],zh:["光谱","FTIR"],ja:["分光","FTIR"]}},
+ {ic:"assets/icon-tangsong.png",href:"./tang-song-poems/",cat:"education",added:"2026-12-31",
+  updates:[{date:"2026-12-31",note:{en:"New app: learn Tang & Song poems — tap to learn, read by the paintings, recite aloud",zh:"新应用：唐诗宋词学习——点字讲解、看画读诗、朗读背诵",ja:"新アプリ：唐詩宋詞の学習——タップ解説・絵で読む・朗読暗唱"}}],
+  t:{en:"Tang & Song Poems",zh:"唐诗宋词",ja:"唐詩宋詞"},
+  d:{en:"Learn classical Chinese poetry: tap any character for its meaning, word and line; a hand-painted long scroll, read-aloud, recitation, search by mood or scene. Junior and Scholar editions.",
+     zh:"学习唐诗宋词：点一个字就讲这个字、这个词和整句；手绘长卷、朗读背诵、按心情题材检索。含少儿版与进阶版。",
+     ja:"唐詩宋詞を学ぶ：文字をタップして字・語・句を解説、手描きの長巻、朗読・暗唱、心情や情景で検索。少児版と進階版。"},
+  tags:{en:["Chinese","For kids","Poetry"],zh:["中文","儿童","诗词"],ja:["中国語","子ども","詩詞"]}},
  {ic:"➕",href:"#",soon:true,
   t:{en:"More apps coming soon",zh:"更多应用 即将推出",ja:"さらにアプリを準備中"},
   d:{en:"Stay tuned for more original apps — exploring new possibilities together.",
