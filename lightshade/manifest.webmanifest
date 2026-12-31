@@ -3,7 +3,7 @@
   "short_name": "Light & Shade",
   "description": "Photo editor with on-device AI object removal, by YC APP STUDIO",
   "id": "./",
-  "start_url": "./",
+  "start_url": "./?first=en",
   "scope": "./",
   "display": "standalone",
   "background_color": "#16181d",
@@ -121,5 +121,6 @@
       "form_factor": "narrow",
       "label": "Overlays"
     }
-  ]
+  ],
+  "lang": "en"
 }

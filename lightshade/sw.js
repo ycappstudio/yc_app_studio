@@ -1,6 +1,6 @@
 /* Light & Shade - offline support. Also adds the isolation headers that let the AI use several CPU cores. */
-const V = 'ls-app-1.6';
-const SHELL = ['./', 'index.html', 'app.js', 'overlays.js', 'edit.js', 'collage.js', 'poster.js', 'batch.js', 'creative.js', 'portrait.js', 'people.js', 'scene.js', 'install.js', 'fonts.js', 'vision.js', 'worker.js', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/icon-512.png',
+const V = 'ls-app-1.6.1';
+const SHELL = ['./', 'index.html', 'app.js', 'overlays.js', 'edit.js', 'collage.js', 'poster.js', 'batch.js', 'creative.js', 'portrait.js', 'people.js', 'scene.js', 'install.js', 'fonts.js', 'vision.js', 'worker.js', 'manifest.webmanifest', 'manifest-zh.webmanifest', 'assets/icon-192.png', 'assets/icon-512.png',
   'assets/apple-touch-icon.png', 'assets/favicon.png', 'assets/sample.jpg', 'assets/wechat-tip.jpg'];
 const LAZY = /\/(ort|fonts|skies)\//, ORT = 'ls-ort-1';
 

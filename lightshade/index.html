@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Light & Shade">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Light & Shade" id="at">
+<link rel="manifest" id="mf" href="manifest.webmanifest">
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="assets/splash-1320x2868.png">
@@ -169,15 +169,17 @@ dialog .btns button{min-height:50px}
 #mail{-webkit-user-select:text;user-select:text;color:var(--cream)}
 #insc{display:flex;align-items:center;background:var(--tile);border-radius:16px;margin-bottom:12px;text-align:left}#insc .go{flex:1;text-align:left;display:flex;align-items:center;gap:12px;padding:10px 4px 10px 12px}#insc img{width:44px;height:44px;flex:none}#insc b{display:block;font-size:15px;font-weight:600}#insc i{display:block;font-style:normal;font-size:13px;line-height:1.35;color:var(--mute)}#insc .x{padding:0 12px;color:var(--mute)}#insc .x svg{width:18px;height:18px}
 .steps{list-style:none;margin:16px 0 14px;padding:0;display:grid;gap:12px}.steps li{display:flex;gap:12px;align-items:center;line-height:1.4}.steps svg{box-sizing:content-box;padding:8px;background:var(--tile);border-radius:10px;color:var(--cream)}#insg .big{width:100%;margin-top:4px}
+.langs{display:inline-flex;background:var(--tile);border-radius:12px;padding:3px}.langs button{min-height:36px;min-width:68px;padding:0 12px;border-radius:10px;font-size:14.5px;color:#b9bcc2}.langs button.on{background:#454c56;color:#fff;font-weight:600}#langs{align-self:flex-end;flex:none;margin:-6px -8px 0 0}#help .langs{margin:0 0 12px}html[lang=zh-CN] #home .cn{letter-spacing:0;font-size:20px;margin:8px 0 6px}html[lang=zh-CN] #home h1{letter-spacing:.12em;margin-left:.12em}html[lang=zh-CN] #home .tag{font-style:normal;font-size:17px}
 </style>
 </head>
 <body>
 <section id="home">
+ <div id="langs" class="langs" role="group" aria-label="Language / 语言"></div>
  <div class="mid">
   <svg class="logo" viewBox="0 0 320 320" role="img" aria-label="Light &amp; Shade"><rect width="320" height="320" rx="72" fill="#272c33"/><circle cx="160" cy="159" r="107.5" fill="#121317"/><path d="M160 51.500A107.500 107.500 0 0 0 160 266.500Q64 159 160 51.500Z" fill="#ebe5d6"/><circle cx="234" cy="82" r="14" fill="#fff"/></svg>
-  <h1>Light &amp; Shade</h1>
-  <p class="cn" lang="zh">光影</p>
-  <p class="tag" lang="en">The Art of Every Image.</p>
+  <h1 data-t="nameA">Light &amp; Shade</h1>
+  <p class="cn" data-t="nameB">光影</p>
+  <p class="tag" data-t="tagl">The Art of Every Image.</p>
   <div class="cards">
    <button class="pri" id="open"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="M4 18l5.500-5.500 3.500 3.500 3-3 4.500 4.500"/></svg><span data-t="homeEdit">Edit photo</span></button>
    <button class="sec" id="cam"><svg class="i" viewBox="0 0 24 24"><path d="M4 7.500h3.500L9 5h6l1.500 2.500H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.500"/></svg><span data-t="homeCam">Camera</span></button>
@@ -188,14 +190,13 @@ dialog .btns button{min-height:50px}
   <p class="note" data-t="private">Your photos stay on this device.</p>
  </div>
  <nav id="links">
-  <button id="lang"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span id="langt">English</span></button>
   <button id="hb" data-t="help">Help</button>
   <button id="ib" data-t="install" hidden>Install app</button>
   <button id="cb" data-t="contact">Contact me</button>
   <a id="kofi" href="https://ko-fi.com/ycappstudio" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
   <button id="wx" hidden>打赏</button>
  </nav>
- <div class="by">BY YC APP STUDIO<br>© 2026 YC APP STUDIO · V1.6</div>
+ <div class="by">BY YC APP STUDIO<br>© 2026 YC APP STUDIO · V1.6.1</div>
 </section>
 
 <section id="ed" hidden>
