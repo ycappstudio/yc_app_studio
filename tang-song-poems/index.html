@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>唐诗宋词 · YC APP STUDIO</title>
+<style>
+  :root{color-scheme:light dark;
+    --bg:light-dark(#f4ecd8,#141210); --ink:light-dark(#2a2420,#ece4d6);
+    --sub:light-dark(#6b6052,#a79a86); --line:light-dark(#d9ccae,#39322a);
+    --card:light-dark(#fbf5e6,#1e1b17); --red:#b8321c; --link:light-dark(#9a5a2a,#d8a35e);}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Serif SC","Songti SC",serif;
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 20px}
+  .top{display:flex;align-items:center;gap:14px;margin:18px 0 6px}
+  .top img{width:52px;height:52px;border-radius:9px}
+  h1{font-size:30px;margin:0}
+  .tag{color:var(--sub);margin:4px 0 30px;font-size:16px}
+  .lang{position:fixed;top:16px;right:18px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);border-radius:18px;padding:6px 16px;font:inherit;font-size:15px;cursor:pointer}
+  .cards{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;width:100%;max-width:760px}
+  a.card{flex:1;min-width:260px;text-decoration:none;color:inherit;background:var(--card);
+    border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column;
+    align-items:center;text-align:center;transition:transform .15s,box-shadow .15s}
+  a.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.14)}
+  a.card img{width:120px;height:120px;border-radius:14px;margin-bottom:16px}
+  a.card b{font-size:22px}
+  a.card span{color:var(--sub);font-size:15px;margin-top:8px;line-height:1.5}
+  a.card .go{margin-top:18px;background:var(--red);color:#fff;border-radius:9px;padding:9px 22px;font-weight:700;font-size:16px}
+  footer{margin-top:40px;color:var(--sub);font-size:14px;text-align:center;line-height:2}
+  footer a{color:var(--link);text-decoration:none;margin:0 8px}
+</style>
+</head>
+<body>
+<button class="lang" id="lang">English</button>
+<div class="top"><img id="logoMain" src="junior/media/logo.webp" alt=""><h1 id="title">唐诗宋词</h1></div>
+<p class="tag" id="tag">给孩子的唐诗宋词：点字学习、看画读诗、朗读与背诵</p>
+<div class="cards">
+  <a class="card" href="junior/">
+    <img src="junior/media/logo.webp" alt="">
+    <b id="jn">少儿版</b>
+    <span id="jd">面向小学阶段。大字、拼音、笔顺、看画读诗、游戏与奖励。</span>
+    <span class="go" id="jg">打开</span>
+  </a>
+  <a class="card" href="scholar/">
+    <img src="scholar/media/logo.webp" alt="">
+    <b id="sn">进阶版</b>
+    <span id="sd">面向初中及 AP 中文。全库检索、赏析、默写、飞花令、专题展示。</span>
+    <span class="go" id="sg">打开</span>
+  </a>
+</div>
+<footer>
+  <div><a href="mailto:ycappstudio@gmail.com" id="contact">联系我</a><a href="https://ko-fi.com/ycappstudio" target="_blank" rel="noopener" id="tip">打赏</a></div>
+  <div>© 2026 YC APP STUDIO</div>
+</footer>
+<script>
+const T={zh:{title:'唐诗宋词',tag:'给孩子的唐诗宋词：点字学习、看画读诗、朗读与背诵',
+  jn:'少儿版',jd:'面向小学阶段。大字、拼音、笔顺、看画读诗、游戏与奖励。',
+  sn:'进阶版',sd:'面向初中及 AP 中文。全库检索、赏析、默写、飞花令、专题展示。',
+  jg:'打开',sg:'打开',contact:'联系我',tip:'打赏',lang:'English',htmlLang:'zh-CN'},
+ en:{title:'Tang & Song Poems',tag:'Classical Chinese poetry for children: tap to learn, read by the paintings, recite aloud',
+  jn:'Junior',jd:'For primary school. Big characters, pinyin, stroke order, read-by-painting, games and rewards.',
+  sn:'Scholar',sd:'For middle school and AP Chinese. Full-library search, appreciation, writing from memory, line games, project talks.',
+  jg:'Open',sg:'Open',contact:'Contact me',tip:'Buy me a coffee',lang:'中文',htmlLang:'en'}};
+let L=localStorage.getItem('ts-portal-lang')||'zh';
+function apply(){const t=T[L];for(const k in t){const e=document.getElementById(k);if(e)e.textContent=t[k]}
+  document.documentElement.lang=t.htmlLang;document.title=t.title+' · YC APP STUDIO'}
+document.getElementById('lang').onclick=()=>{L=L==='zh'?'en':'zh';localStorage.setItem('ts-portal-lang',L);apply()};
+apply();
+</script>
+</body>
+</html>
