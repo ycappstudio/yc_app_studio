@@ -42,6 +42,7 @@ final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
     private var softwareAE = false
     private var busy = false
     private var activeCapture: PhotoCapture?
+    private var zoomAfterRaw: Double?
 
     private let histLock = NSLock()
     private var histogram = [Int](repeating: 0, count: 48)
@@ -127,14 +128,27 @@ final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
 
     // MARK: Commands from the interface
 
-    func selectLens(_ id: String) {
+    func selectLens(_ id: String, zoom: Double) {
         queue.async {
             guard !self.busy, let d = self.devices.first(where: { $0.uniqueID == id }) else { return }
             self.session.beginConfiguration()
             self.useDevice(d)
             self.session.commitConfiguration()
+            self.applyZoom(zoom)
             // Limits differ between lenses, so the interface sends its settings again after this.
             self.sendCaps()
+        }
+    }
+
+    /// Zoom within the current lens; 1 is the whole view of that lens.
+    func setZoom(_ factor: Double) {
+        queue.async { if !self.busy { self.applyZoom(factor) } }
+    }
+
+    private func applyZoom(_ factor: Double) {
+        withDevice { d in
+            let top = min(d.maxAvailableVideoZoomFactor, d.activeFormat.videoMaxZoomFactor)
+            d.videoZoomFactor = min(max(CGFloat(factor), d.minAvailableVideoZoomFactor), top)
         }
     }
 
@@ -168,12 +182,12 @@ final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
         }
     }
 
-    func setWhiteBalance(_ kelvin: Double?) {
+    func setWhiteBalance(_ kelvin: Double?, tint: Double) {
         queue.async {
             self.withDevice { d in
                 if let k = kelvin {
                     guard d.isLockingWhiteBalanceWithCustomDeviceGainsSupported else { return }
-                    let v = AVCaptureDevice.WhiteBalanceTemperatureAndTintValues(temperature: Float(k), tint: 0)
+                    let v = AVCaptureDevice.WhiteBalanceTemperatureAndTintValues(temperature: Float(k), tint: Float(tint))
                     let gains = self.legal(d.deviceWhiteBalanceGains(for: v), d)
                     d.setWhiteBalanceModeLocked(with: gains, completionHandler: nil)
                 } else if d.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance) {
@@ -323,6 +337,11 @@ final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
             if let g = self.grad {
                 self.startGrad(d, filter: g, format: format)
                 return
+            }
+            if format.wantsRaw && d.videoZoomFactor > 1 {
+                // Bayer RAW exists only for the whole view of the lens.
+                self.zoomAfterRaw = Double(d.videoZoomFactor)
+                self.applyZoom(1)
             }
             if count <= 1 {
                 self.shoot([[]], format: format, results: [])
@@ -517,11 +536,12 @@ final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
 
     private func save(_ photos: [CapturedPhoto]) {
         let thumb = photos.last(where: { !$0.isRaw })?.thumbnail() ?? photos.last?.thumbnail()
+        let shots = ShotStore.keep(photos)
         PhotoSaver.save(photos) { count, error in
             self.queue.async {
                 if let e = error { self.finish(error: e); return }
                 self.finish(error: nil)
-                var e: [String: Any] = ["kind": "saved", "count": count]
+                var e: [String: Any] = ["kind": "saved", "count": count, "shots": shots]
                 if let t = thumb { e["thumb"] = t }
                 self.event(e)
             }
@@ -531,6 +551,7 @@ final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
     private func finish(error: String?) {
         busy = false
         gradJob = nil
+        if let z = zoomAfterRaw { zoomAfterRaw = nil; applyZoom(z) }
         applyExposure()
         if let e = error { event(["kind": "error", "text": e]) }
         event(["kind": "ready"])
@@ -548,7 +569,7 @@ final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
         let l = limits(d)
         let a = apertureRange(d)
         let lenses: [[String: Any]] = devices.map {
-            ["id": $0.uniqueID, "label": lensLabel($0, wide: wide), "front": $0.position == .front]
+            ["id": $0.uniqueID, "label": lensLabel($0, wide: wide), "z": Double(lensLabel($0, wide: wide)) ?? 1, "front": $0.position == .front]
         }
         let caps: [String: Any] = [
             "lenses": lenses, "lens": d.uniqueID,

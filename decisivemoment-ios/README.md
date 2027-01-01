@@ -1,4 +1,4 @@
-# Decisive Moment V1.2
+# Decisive Moment V1.3.1
 
 iPhone 全手动相机。需要 iOS 17 或更新系统。© 2026 YC APP STUDIO
 
@@ -6,10 +6,10 @@ iPhone 全手动相机。需要 iOS 17 或更新系统。© 2026 YC APP STUDIO
 
 ### 一、编译
 
-把整个上传包传到 `ycappstudio/yc_app_studio` 后，GitHub 会自动编译。
+仓库里有 `.github/workflows/decisivemoment-ios.yml` 之后，每次上传 `decisivemoment-ios`，GitHub 都会自动编译。
 
 1. 在仓库页面点上方 **Actions**，等 **Decisive Moment iPhone app** 出现绿色对勾，约 5–10 分钟。
-2. 回到仓库首页，在右侧 **Releases** 打开 **Decisive Moment V1.2 (iPhone)**，下载 `DecisiveMoment.ipa`。
+2. 回到仓库首页，在右侧 **Releases** 打开 **Decisive Moment V1.3.1 (iPhone)**，下载 `DecisiveMoment.ipa`。
 
 如果是红色叉号，点进去，把 `error:` 那几行发给 Claude。
 
@@ -33,7 +33,8 @@ iPhone 全手动相机。需要 iOS 17 或更新系统。© 2026 YC APP STUDIO
 | `Sources/LongExposure.swift` | 长曝光叠加 |
 | `Sources/GradCapture.swift` | 渐变滤镜：多张对齐与合成 |
 | `Sources/PictureGPU.swift` | GPU 图像处理 |
+| `Sources/ShotStore.swift` | App 内查看照片 |
 | `Sources/PhotoCapture.swift` | 接收照片并存入相册 |
 | `Sources/App.swift` | 启动、取景画面、与界面通信 |
-| `Resources/ui.html` | 操作界面；直接用浏览器打开是模拟相机 |
+| `Resources/ui.html` | 操作界面 |
 | `project.yml` | 工程设置（XcodeGen） |

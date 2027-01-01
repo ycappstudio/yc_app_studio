@@ -50,6 +50,7 @@ final class CameraViewController: UIViewController, WKScriptMessageHandler, WKNa
 
         let config = WKWebViewConfiguration()
         config.userContentController.add(self, name: "cam")
+        config.setURLSchemeHandler(ShotServer(), forURLScheme: ShotStore.scheme)
         web = WKWebView(frame: view.bounds, configuration: config)
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         web.isOpaque = false
@@ -111,9 +112,11 @@ final class CameraViewController: UIViewController, WKScriptMessageHandler, WKNa
         case "focus":
             engine.setFocus(num("v"))
         case "wb":
-            engine.setWhiteBalance(num("v"))
+            engine.setWhiteBalance(num("v"), tint: num("tint") ?? 0)
+        case "zoom":
+            engine.setZoom(num("v") ?? 1)
         case "lens":
-            if let id = m["id"] as? String { engine.selectLens(id) }
+            if let id = m["id"] as? String { engine.selectLens(id, zoom: num("zoom") ?? 1) }
         case "point":
             let p = CGPoint(x: (num("x") ?? 0.5) * preview.bounds.width, y: (num("y") ?? 0.5) * preview.bounds.height)
             engine.pointOfInterest(preview.captureDevicePointConverted(fromLayerPoint: p), focus: (m["focus"] as? Bool) ?? true)
