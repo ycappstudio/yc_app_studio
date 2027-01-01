@@ -1,4 +1,4 @@
-# Light & Motion 流影 V1.0.4
+# Light & Motion 流影 V1.0.6
 
 Phone-first video editor by YC APP STUDIO. Static files, no build step. Upload the whole `lightmotion` folder.
 

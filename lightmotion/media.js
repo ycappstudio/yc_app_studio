@@ -2,15 +2,21 @@
 import * as MB from './vendor/mediabunny.js';
 import {clamp,mix} from './lib.js';
 import {synth} from './synth.js';
+import {idb} from './ui.js';
+import {native} from './native.js';
 export {MB};
 export const media=new Map();
 const tick=()=>new Promise(r=>setTimeout(r));
 
 /* ---------- loading ---------- */
+/* m: music inside the app. t: online tracks, kept on the device after the first use. */
+const SITE='https://ycappstudio.github.io/yc_app_studio/lightmotion/';
+async function musicFile(id){const get=async u=>{const r=await fetch(u);if(!r.ok||!/audio|octet/.test(r.headers.get('content-type')||'audio'))throw Error('network');return r.blob()};if(id[0]==='m')return get('music/'+id.slice(2)+'.mp3');
+ const have=await idb('media','get',id).catch(()=>null);if(have)return have.blob;const f='tracks/'+id.slice(2)+'.mp3';const b=await(native?get(SITE+f):get(f).catch(()=>get(SITE+f)));idb('media','put',{id,name:id,kind:'audio',blob:b}).catch(()=>{});return b}
 export async function openMedia(rec){ // {id,name,kind,blob,synth}
  if(media.has(rec.id))return media.get(rec.id);
  const m={...rec,w:0,h:0,dur:0,thumbs:[],pcm:null};
- if(rec.synth?.[1]===':'){const r=await fetch('music/'+rec.synth.slice(2)+'.mp3');if(!r.ok)throw Error('network');rec={...rec,blob:await r.blob()};m.blob=rec.blob}
+ if(rec.synth?.[1]===':'){rec={...rec,blob:await musicFile(rec.synth)};m.blob=rec.blob}
  if(rec.synth&&!rec.blob){const s=await synth(rec.synth);m.kind='audio';m.dur=s.length/s.sampleRate;m.pcm=toPcm(s);peaks(m)}
  else if(rec.kind==='image'){
   let b=await createImageBitmap(rec.blob).catch(()=>null);

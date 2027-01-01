@@ -79,7 +79,7 @@ textarea,.txt{width:100%;background:var(--tile);border:1px solid var(--line);bor
 .tst{min-height:54px;background:#3a4049;border-radius:10px;padding:0}.tst canvas{max-width:64px;max-height:46px;display:block;margin:auto}.tst.on{box-shadow:0 0 0 2px var(--cream)}
 .cv{width:100%;height:140px;background:var(--deep);border-radius:12px;display:block;touch-action:none;margin-bottom:8px}
 .fh{display:flex;align-items:center;gap:6px;margin-bottom:8px}.fh .row{flex:1;margin:0;padding:0}.bi{width:40px;min-height:40px;padding:0;background:var(--tile);border-radius:10px;font-weight:700;font-family:Georgia,serif}.bi.it{font-style:italic}.bi.on{background:var(--cream);color:#16181d}
-.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-bottom:12px}.ft{background:var(--tile);font-size:20px;line-height:1.2;min-height:54px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8d929b;width:100%}.ft.rdy{color:var(--ink)}.ft.off{font-size:14px}.ft.on{background:var(--cream);color:#16181d}.ft.ld{animation:ld 1s infinite alternate}@keyframes ld{to{opacity:.4}}.fu{display:flex;grid-column:1/-1}.mr{height:1px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-bottom:12px}.ft{background:var(--tile);font-size:20px;line-height:1.2;min-height:54px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8d929b;width:100%}.ft.rdy{color:var(--ink)}.ft.off{font-size:14px}.ft.on{background:var(--cream);color:#16181d}.ft.ld,.li .ld{animation:ld 1s infinite alternate}@keyframes ld{to{opacity:.4}}.fu{display:flex;grid-column:1/-1}.mr{height:1px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .big{padding:0 8px}
 .rec{width:72px;height:72px;border-radius:50%;margin:6px auto;display:block;padding:0;border:4px solid #fff;background:#e23b3b;background-clip:content-box}.rec.on{border-color:#e23b3b;background:#fff}
 dialog{border:0;border-radius:20px;background:#1e2127;color:var(--ink);padding:22px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:rgba(8,9,11,.7)}
@@ -88,7 +88,7 @@ dialog h2{margin:0 0 10px;font-size:21px;font-weight:600}dialog p{margin:0 0 14p
 #tipd{text-align:center}#tipd img{width:min(280px,70vw);border-radius:14px;display:block;margin:4px auto 0}
 .pg{height:6px;border-radius:3px;background:#3a3f48;overflow:hidden;margin:8px 0}.pg i{display:block;height:100%;width:0;background:var(--cream)}
 #dlg video,#dlg .pv{display:block;max-width:100%;max-height:42dvh;margin:0 auto 12px;border-radius:12px;background:#000}
-#toast{position:fixed;left:50%;top:calc(var(--st) + 62px);transform:translateX(-50%);background:var(--cream);color:#16181d;padding:11px 18px;border-radius:22px;font-size:15px;font-weight:500;max-width:calc(100vw - 32px);width:max-content;text-align:center;z-index:9;pointer-events:none}
+#toast{position:fixed;inset:auto;margin:0;border:0;left:50%;top:calc(var(--st) + 62px);transform:translateX(-50%);background:var(--cream);color:#16181d;padding:11px 18px;border-radius:22px;font-size:15px;font-weight:500;max-width:calc(100vw - 32px);width:max-content;text-align:center;z-index:9;pointer-events:none}
 #mail{-webkit-user-select:text;user-select:text;color:var(--cream)}
 @media(min-width:900px){.row{flex-wrap:wrap}#tools button{flex:0 0 74px}#tools{flex-wrap:wrap}button:not(.pri,.sw,.th,.tst):hover:enabled{background-color:#2f353d}.chip.on:hover:enabled,#add:hover{background-color:var(--cream)!important}
 #ed.p{grid-template-columns:minmax(0,1fr) 380px}#ed.p>*{grid-column:1}#ed.p #top{grid-column:1/-1}#ed.p #low{position:static}#ed.p #panel{position:fixed;right:0;left:auto;width:380px;top:calc(var(--st) + 52px);bottom:0;border-left:1px solid var(--line)}}
@@ -105,7 +105,7 @@ dialog h2{margin:0 0 10px;font-size:21px;font-weight:600}dialog p{margin:0 0 14p
   <p class="note" id="priv"></p>
  </div>
  <nav id="links"></nav>
- <div class="by">BY YC APP STUDIO<br>© 2026 YC APP STUDIO · V1.0.4</div>
+ <div class="by">BY YC APP STUDIO<br>© 2026 YC APP STUDIO · V1.0.6</div>
 </section>
 <section id="ed" hidden>
  <header id="top"><button id="back"></button><button id="eh"></button><button id="el"></button><span class="sp"></span><button id="res"></button><button id="save" class="pri"></button></header>
