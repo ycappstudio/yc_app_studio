@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decisive Moment</title>
+<meta name="claude:search" content="Decisive Moment is a manual iPhone camera interface with a simulated scene. A person sets aperture, shutter speed, ISO, exposure compensation, bracketing, white balance and focus on a scrolling dial and sees the picture respond. Also described as a pro camera, manual camera or exposure simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--ink:#f2f5fa;--dim:#a4afc4;--line:#1d2944;--panel:#0b1429;--lock:#ffb54a;--ok:#62dbe8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{color:var(--ink);font:15px/1.4 -apple-system,"SF Pro Text",system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
+body.demo{background:#000617}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+#app{height:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 max(env(safe-area-inset-bottom),8px)}
+/* Outside the picture is opaque, so the native camera shows only in the frame */
+#top,#params,#dial,#foot{background:#000617}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#top{display:flex;align-items:center;gap:0;padding:2px 6px 2px 14px;flex:none}
+#top b{font:600 16px/1 "Avenir Next",Futura,system-ui;margin-right:auto;white-space:nowrap}
+#top button{height:44px;min-width:44px;padding:0 6px;font-size:14px;font-weight:600;color:var(--dim)}
+#top button.on{color:var(--lock)}
+#view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#frame{position:relative;flex:none;overflow:hidden}
+#sim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff6 0 0) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff6 0 0) 66.66% 0/1px 100% no-repeat,linear-gradient(#fff6 0 0) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff6 0 0) 0 66.66%/100% 1px no-repeat}
+#level{position:absolute;left:50%;top:50%;width:120px;height:2px;margin:-1px -60px;background:#fff;pointer-events:none;box-shadow:0 0 3px #000}
+#level.flat{background:var(--ok)}
+#hist{position:absolute;right:10px;top:10px;width:96px;height:48px;background:#000a;border-radius:4px;pointer-events:none}
+#spot{position:absolute;width:68px;height:68px;margin:-34px;border:1.5px solid #fff;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .4s}
+#spot.on{opacity:1}
+#meter{position:absolute;left:10px;top:10px;background:#000a;border-radius:4px;padding:5px 9px;font-size:13px;pointer-events:none}
+#scale{position:relative;width:112px;height:12px;margin-top:3px;background:repeating-linear-gradient(90deg,#fffb 0 1px,transparent 1px 18.5px)}
+#scale i{position:absolute;top:0;left:50%;width:3px;height:12px;margin-left:-1px;background:var(--ok)}
+#scale i.off{background:var(--lock)}
+#shots{position:absolute;left:10px;right:10px;bottom:62px;display:flex;gap:3px;pointer-events:none}
+#shots span{flex:1;background:#000b;border-radius:3px;padding:3px 1px;text-align:center;font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden}
+#shots em{display:block;font-style:normal;color:var(--lock)}
+#lenses{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+#lenses button{width:44px;height:44px;border-radius:50%;background:#000a;font-size:14px;font-weight:600}
+#lenses .on{background:#fff;color:#000}
+#black{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#count{position:absolute;inset:0;display:grid;place-items:center;font:300 120px/1 system-ui;text-shadow:0 0 20px #000;pointer-events:none}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);max-width:88%;background:#000d;border-radius:8px;padding:9px 14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:1}
+#params{display:grid;grid-template-columns:repeat(8,1fr);border-top:1px solid var(--line);flex:none}
+#params button{height:54px;line-height:1.25;border-bottom:3px solid transparent;color:var(--dim);font-size:11px;white-space:nowrap;letter-spacing:-.02em}
+#params span{display:block;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+#params .lock span{color:var(--lock)}
+#params .sel{background:var(--panel);border-color:var(--ink)}
+#dial{height:66px;display:flex;background:var(--panel);flex:none;position:relative}
+#auto{width:64px;flex:none;font-weight:600;font-size:14px;border-right:1px solid var(--line);color:var(--dim)}
+#auto.on{color:#000617;background:var(--ok)}
+#ruler{flex:1;overflow-x:scroll;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;cursor:grab;position:relative}
+#ruler::-webkit-scrollbar{display:none}
+#ticks{display:flex;height:100%;width:max-content}
+#ticks i{width:var(--w);flex:none;position:relative;font-style:normal}
+#ticks i::after{content:"";position:absolute;left:calc(var(--w)/2 - .5px);bottom:10px;width:1px;height:12px;background:#7686a3}
+#ticks i.m::after{height:20px;background:#fff}
+#ticks i span{position:absolute;left:calc(var(--w)/2);top:9px;transform:translateX(-50%);font-size:13px;white-space:nowrap}
+#needle{position:absolute;left:calc(50% + 32px);top:0;bottom:0;width:2px;margin-left:-1px;background:var(--lock);pointer-events:none}
+#gnd{position:absolute;inset:0;pointer-events:none}
+#gl{position:absolute;width:0;height:0}#gl i{position:absolute;left:-600px;width:1200px;top:-1px;height:2px;background:#fff;box-shadow:0 0 3px #000}
+#gl::before,#gl::after{content:"";position:absolute;left:-600px;width:1200px;border-top:1px dashed #fffc;top:var(--e)}#gl::after{top:calc(-1*var(--e))}
+#gk{position:absolute;left:-22px;top:-92px;width:44px;height:44px;border-radius:50%;cursor:grab;display:grid;place-items:center}#gk::before{content:"";width:24px;height:24px;border-radius:50%;background:var(--lock);border:2px solid #fff;box-shadow:0 0 4px #000}#gk::after{content:"";position:absolute;left:21px;top:34px;width:2px;height:58px;background:#fff;box-shadow:0 0 3px #000}
+#gp{position:absolute;left:8px;right:8px;bottom:60px;display:flex;justify-content:center;gap:6px}#gp button{min-height:40px;padding:0 12px;border-radius:20px;background:#000617cc;font-size:13px;font-weight:600;white-space:nowrap}#gp .on{background:var(--lock);color:#241400}#gpa{min-width:56px}
+#lm{position:absolute;right:0;top:0;bottom:0;width:78px;background:#17223c;font-size:13px;font-weight:600;border-left:1px solid var(--line)}#lm.on{background:var(--lock);color:#241400}
+:lang(ja) #params button{font-size:9.5px;letter-spacing:-.05em}#count{pointer-events:none}
+#msg{flex:1;padding:0 14px;align-self:center;font-size:14px;color:var(--dim)}
+#bkt{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;padding:8px}
+#bkt button{background:#17223c;border-radius:6px;font-size:13px;color:var(--dim);line-height:1.3}
+#bkt span{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+#foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 20px 4px;flex:none}
+#thumb{width:52px;height:52px;border-radius:8px;background:#101a31 center/cover;border:1px solid var(--line)}
+#shutter{width:70px;height:70px;border-radius:50%;border:4px solid #fff;padding:4px}
+#shutter i{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .1s}
+#shutter:active i,#shutter.busy i{transform:scale(.82)}
+#shutter.busy i{background:var(--lock)}
+#reset{justify-self:end;height:44px;padding:0 4px;font-size:14px;font-weight:600;color:var(--dim)}
+#sheet{position:fixed;inset:0;background:#000617;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 8px) 20px 40px;z-index:5;-webkit-user-select:text;user-select:text}
+#sheet>div{max-width:560px;margin:auto}
+#sheet header{display:flex;align-items:center;justify-content:space-between}
+#sheet h1{font-size:26px;margin:8px 0}
+#sheet header button{height:44px;font-weight:600;color:var(--ok)}
+#sheet dt{font-weight:600;margin-top:15px}#sheet dd{margin:2px 0 0;color:#c3ccdc}
+#sheet .mail{display:block;margin:26px 0 8px;padding:13px;border-radius:8px;background:var(--lock);color:#241400;font-weight:600;text-align:center;text-decoration:none}
+#sheet p{color:var(--dim)}
+.roll{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.roll img{width:100%;display:block;border-radius:4px}.roll small{font-size:13px;color:#c3ccdc}
+[hidden]{display:none!important}
+.lg{display:block;width:100%;min-height:56px;margin-top:10px;border-radius:10px;background:#17223c;font-size:18px;font-weight:600}.lg.on{background:#e6ebf4;color:#000617}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><b id="brand"></b><button id="fmt"></button><button id="timer"></button><button id="gridB"></button><button id="lang"></button><button id="help"></button></div>
+  <div id="view"><div id="frame">
+    <canvas id="sim" width="240" height="320" hidden></canvas>
+    <div id="gnd" hidden></div><div id="grid"></div><div id="gl" hidden><i></i><b id="gk"></b></div><div id="level" hidden></div><canvas id="hist" width="192" height="96"></canvas>
+    <div id="meter"><span id="mode"></span> <span id="off"></span><div id="scale"><i id="ndl"></i></div></div>
+    <div id="spot"></div><div id="shots"></div><div id="gp" hidden><button id="gpe"></button><button id="gpp"></button><button id="gpa"></button></div><div id="lenses"></div><div id="black"></div><div id="count"></div><div id="toast" role="status"></div>
+  </div></div>
+  <div id="params"></div>
+  <div id="dial"></div>
+  <div id="foot"><button id="thumb"></button><button id="shutter"><i></i></button><button id="reset"></button></div>
+</div>
+<div id="sheet" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i), log2=Math.log2, clamp=(v,a,b)=>Math.min(Math.max(v,a),b);
+const native=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.cam;
+const T={
+en:{name:'Decisive Moment',lang:'中文',help:'Help',grid:'Grid',auto:'Auto',reset:'All auto',photos:'Photos',shutter:'Take photo',done:'Done',
+ a:'Aperture',s:'Shutter',iso:'ISO',ev:'EV',bkt:'Bracket',wb:'WB',mf:'Focus',off:'Off',near:'Near',far:'Far',
+ frames:'Frames',step:'Step',vary:'Changes',axis:{shutter:'Shutter',iso:'ISO'},
+ fixed:n=>`This lens has a fixed ƒ${n} aperture. Only the main camera on iPhone 18 Pro and Pro Max can change it.`,
+ nomf:'This lens cannot be focused by hand.',saved:n=>n>1?`${n} photos saved`:'Photo saved',
+ denied:'Camera access is off. Tap here to open Settings.',demo:'Simulated scene. The app uses the real camera.',
+ roll:'Test shots',none:'No shots yet. Press the shutter button first.',contact:'CONTACT ME',
+ fail:'Problem: ',H:[
+ ['Aperture','Sets how wide the lens opens. A smaller ƒ number gives a brighter picture and a softer background. It works on lenses with a variable aperture and shows the fixed value on others.'],
+ ['Shutter','Sets how long light is collected. Short times freeze movement. Long times blur it and need a steady phone.'],
+ ['ISO','Sets sensor gain. A higher value is brighter and has more noise.'],
+ ['EV','Makes automatic exposure brighter or darker. When shutter and ISO are both locked it only moves the zero point of the meter.'],
+ ['Bracket','Takes 3, 5 or 7 photos at different exposures with one press. Choose the step between photos and whether shutter or ISO changes. When one reaches its limit the other takes over.'],
+ ['WB','Sets color temperature in kelvin.'],
+ ['Focus','Sets focus distance by hand, from near to far.'],
+ ['Auto','Gives the selected setting back to the camera. Gold values are locked by you, white values are automatic. You can lock one and leave the others automatic.'],
+ ['All auto','Returns every setting to automatic.'],
+ ['Meter','Shows how far the picture is above or below normal exposure.'],
+ ['Histogram','Shows dark tones on the left and bright tones on the right.'],
+ ['Tap the picture','Focuses and meters on that spot.'],
+ ['File type','HEIF and JPEG are finished photos. RAW is unprocessed sensor data for editing. R+H saves both together.'],
+ ['Timer','Waits 3 or 10 seconds before taking the photo.'],
+ ['Grid','Shows or hides the thirds grid and the level.'],
+ ['Volume buttons','Also take a photo.']]},
+zh:{name:'决定性瞬间',lang:'EN',help:'帮助',grid:'网格',auto:'自动',reset:'全部自动',photos:'照片',shutter:'拍照',done:'完成',
+ a:'光圈',s:'快门',iso:'感光度',ev:'曝光量',bkt:'包围',wb:'白平衡',mf:'对焦',off:'关',near:'近',far:'远',
+ frames:'张数',step:'间隔',vary:'改变',axis:{shutter:'快门',iso:'感光度'},
+ fixed:n=>`此镜头光圈固定为 ƒ${n}。只有 iPhone 18 Pro 和 Pro Max 的主摄可以调节光圈。`,
+ nomf:'此镜头不支持手动对焦。',saved:n=>`已保存 ${n} 张照片`,
+ denied:'相机权限已关闭。点这里打开设置。',demo:'这是模拟场景，App 中使用真实相机。',
+ roll:'试拍',none:'还没有照片，请先按快门。',contact:'联系我',
+ fail:'出现问题：',H:[
+ ['光圈','设置镜头开口大小。ƒ 值越小，画面越亮，背景越虚。可变光圈镜头可以调节，其他镜头显示固定值。'],
+ ['快门','设置进光时间。时间短可以凝固动作，时间长会产生动感模糊，需要拿稳手机。'],
+ ['感光度','设置传感器增益。数值越高越亮，噪点也越多。'],
+ ['曝光量','让自动曝光更亮或更暗。快门和感光度都锁定时，只移动测光表的零点。'],
+ ['包围','按一次快门，以不同曝光拍 3、5 或 7 张。可选择每张的间隔，以及改变快门还是感光度。一项到达极限时，由另一项补足。'],
+ ['白平衡','以开尔文设置色温。'],
+ ['对焦','手动设置对焦距离，由近到远。'],
+ ['自动','把当前项目交还给相机。金色数值由你锁定，白色数值为自动。可以只锁定一项，其余保持自动。'],
+ ['全部自动','所有项目恢复自动。'],
+ ['测光表','显示画面比正常曝光亮多少或暗多少。'],
+ ['直方图','左边是暗部，右边是亮部。'],
+ ['点画面','对该位置对焦并测光。'],
+ ['文件格式','HEIF 和 JPEG 是成品照片。RAW 是未处理的传感器数据，适合后期。R+H 同时保存两种。'],
+ ['定时','等待 3 秒或 10 秒后拍照。'],
+ ['网格','显示或隐藏三分线和水平仪。'],
+ ['音量键','也可以拍照。']]}};
+Object.assign(T,{
+ja:{name:'決定的瞬間',help:'ヘルプ',grid:'グリッド',auto:'自動',reset:'すべて自動',photos:'写真',shutter:'撮影',done:'完了',
+ a:'絞り',s:'シャッター',iso:'感度',ev:'露出補正',bkt:'段階露出',wb:'色温度',mf:'ピント',off:'オフ',near:'近い',far:'遠い',
+ frames:'枚数',step:'間隔',vary:'変える値',axis:{shutter:'シャッター',iso:'感度'},
+ fixed:n=>`このレンズの絞りは ƒ${n} 固定です。変えられるのは iPhone 18 Pro と Pro Max のメインカメラだけです。`,
+ nomf:'このレンズは手動でピントを合わせられません。',saved:n=>`${n} 枚保存しました`,
+ denied:'カメラの使用がオフです。ここをタップして設定を開いてください。',demo:'これは模擬シーンです。アプリでは実際のカメラを使います。',
+ roll:'試し撮り',none:'まだ写真がありません。先にシャッターを押してください。',contact:'お問い合わせ',timerN:'タイマー',front:'前面',langN:'言語',fail:'問題が発生しました：',H:[
+ ['絞り','レンズの開きを設定します。ƒ 値が小さいほど明るく、背景がぼけます。可変絞りのレンズで使え、ほかのレンズでは固定値を表示します。'],
+ ['シャッター','光を取り込む時間を設定します。短いと動きが止まり、長いとぶれるため、スマホの固定が必要です。'],
+ ['感度','センサーの増幅量（ISO）を設定します。高いほど明るく、ノイズも増えます。'],
+ ['露出補正','自動露出を明るく、または暗くします。シャッターと感度の両方を固定しているときは、露出計の基準だけが動きます。'],
+ ['段階露出','一度の撮影で露出の異なる写真を 3、5、7 枚撮ります。間隔と、シャッターと感度のどちらを変えるかを選べます。一方が限界に達すると、もう一方が補います。'],
+ ['色温度','色温度をケルビンで設定します。'],['ピント','ピントの距離を近くから遠くまで手動で設定します。'],
+ ['自動','選んだ項目をカメラに任せます。金色の値は自分で固定した値、白い値は自動です。一つだけ固定し、残りを自動にできます。'],
+ ['すべて自動','すべての項目を自動に戻します。'],['露出計','標準の露出よりどれだけ明るいか、暗いかを示します。'],
+ ['ヒストグラム','左が暗い部分、右が明るい部分です。'],['画面をタップ','その場所にピントと露出を合わせます。'],
+ ['ファイル形式','HEIF と JPEG は完成した写真です。RAW は編集用の未処理データです。R+H は両方を保存します。'],
+ ['タイマー','3 秒または 10 秒後に撮影します。'],['グリッド','三分割線と水準器を表示または非表示にします。'],['音量ボタン','押しても撮影できます。']]},
+ko:{name:'결정적 순간',help:'도움말',grid:'격자',auto:'자동',reset:'모두 자동',photos:'사진',shutter:'촬영',done:'완료',
+ a:'조리개',s:'셔터',iso:'감도',ev:'노출 보정',bkt:'브라케팅',wb:'색온도',mf:'초점',off:'끔',near:'가까이',far:'멀리',
+ frames:'장수',step:'간격',vary:'바꿀 값',axis:{shutter:'셔터',iso:'감도'},
+ fixed:n=>`이 렌즈의 조리개는 ƒ${n} 고정입니다. iPhone 18 Pro와 Pro Max의 메인 카메라에서만 바꿀 수 있습니다.`,
+ nomf:'이 렌즈는 초점을 직접 맞출 수 없습니다.',saved:n=>`사진 ${n}장을 저장했습니다`,
+ denied:'카메라 접근이 꺼져 있습니다. 여기를 눌러 설정을 여세요.',demo:'모의 장면입니다. 앱에서는 실제 카메라를 사용합니다.',
+ roll:'시험 촬영',none:'아직 사진이 없습니다. 먼저 셔터를 누르세요.',contact:'문의하기',timerN:'타이머',front:'전면',langN:'언어',fail:'문제가 발생했습니다: ',H:[
+ ['조리개','렌즈가 열리는 크기를 정합니다. ƒ 값이 작을수록 밝고 배경이 흐려집니다. 가변 조리개 렌즈에서 작동하며, 다른 렌즈에서는 고정값을 보여 줍니다.'],
+ ['셔터','빛을 받는 시간을 정합니다. 짧으면 움직임이 멈추고, 길면 흐려지므로 휴대폰을 고정해야 합니다.'],
+ ['감도','센서 증폭값(ISO)을 정합니다. 높을수록 밝아지고 노이즈가 늘어납니다.'],
+ ['노출 보정','자동 노출을 더 밝거나 어둡게 합니다. 셔터와 감도를 모두 고정하면 노출계의 기준점만 움직입니다.'],
+ ['브라케팅','한 번 눌러 노출이 다른 사진을 3, 5, 7장 찍습니다. 간격과, 셔터와 감도 중 무엇을 바꿀지 고를 수 있습니다. 하나가 한계에 이르면 다른 하나가 보충합니다.'],
+ ['색온도','색온도를 켈빈으로 정합니다.'],['초점','초점 거리를 가까운 곳부터 먼 곳까지 직접 정합니다.'],
+ ['자동','선택한 항목을 카메라에 맡깁니다. 금색 값은 직접 고정한 값이고 흰색 값은 자동입니다. 하나만 고정하고 나머지는 자동으로 둘 수 있습니다.'],
+ ['모두 자동','모든 항목을 자동으로 되돌립니다.'],['노출계','표준 노출보다 얼마나 밝거나 어두운지 보여 줍니다.'],
+ ['히스토그램','왼쪽은 어두운 부분, 오른쪽은 밝은 부분입니다.'],['화면 누르기','그 지점에 초점과 노출을 맞춥니다.'],
+ ['파일 형식','HEIF와 JPEG는 완성된 사진입니다. RAW는 편집용 미처리 데이터입니다. R+H는 둘 다 저장합니다.'],
+ ['타이머','3초 또는 10초 뒤에 촬영합니다.'],['격자','삼등분선과 수평계를 표시하거나 숨깁니다.'],['음량 버튼','눌러도 촬영됩니다.']]}});
+Object.assign(T.en,{timerN:'Timer',front:'Front',langN:'Language'});Object.assign(T.zh,{timerN:'定时',front:'前置',langN:'语言'});
+const LX={en:{light:['Same light','Brighter'],h:['Long exposure','Shutter times above the limit of a single frame, up to 30 seconds, add many frames together. Same light keeps normal brightness, like an ND filter, for water and crowds. Brighter collects more light the longer it runs, for night scenes. Use a tripod. Press the shutter button again to finish early. Saved as HEIF or JPEG. Bracketing is off during a long exposure.']},
+zh:{light:['亮度不变','变亮'],h:['长曝光','快门超过单张上限时，把多张画面叠加，最长 30 秒。“亮度不变”相当于 ND 滤镜，适合流水和人群。“变亮”随时间收集更多光线，适合夜景。请使用三脚架。再按一次快门可以提前结束。保存为 HEIF 或 JPEG。长曝光时不能使用包围。']},
+ja:{light:['明るさ維持','明るく'],h:['長時間露光','1 枚の上限を超えるシャッター時間では、複数の画像を重ねます（最長 30 秒）。「明るさ維持」は ND フィルターのように働き、水の流れや人混みに向きます。「明るく」は時間とともに光を集め、夜景に向きます。三脚を使ってください。もう一度シャッターを押すと途中で終了します。HEIF または JPEG で保存します。長時間露光中は段階露出を使えません。']},
+ko:{light:['밝기 유지','밝게'],h:['장노출','한 장의 한계를 넘는 셔터 시간에서는 여러 장을 겹칩니다(최대 30초). ‘밝기 유지’는 ND 필터처럼 작동해 흐르는 물이나 인파에 알맞습니다. ‘밝게’는 시간이 지날수록 빛을 더 모아 야경에 알맞습니다. 삼각대를 사용하세요. 셔터를 다시 누르면 일찍 끝납니다. HEIF 또는 JPEG로 저장합니다. 장노출 중에는 브라케팅을 쓸 수 없습니다.']}};
+for(const k in LX){T[k].light=LX[k].light;T[k].H.splice(2,0,LX[k].h)}
+const GX={en:{gnd:'GND',edge:['Hard edge','Medium edge','Soft edge'],prot:'Protect foreground',h:['GND (graduated filter)','Darkens one side of the picture, usually a bright sky, by up to 5 stops. Set the strength on the dial. Drag in the picture to move the line, and turn two fingers or drag the round handle to rotate it. Tap the degrees to set the line level. Choose how soft the edge is. The app takes one exposure for the ground and up to two darker ones for the sky, aligns them and blends them along your line, so clouds keep their detail. Things that move quickly may show a double edge. Saved as one HEIF or JPEG. It also works with long exposure, but not with bracketing.'],p:['Protect foreground','Keeps trees and buildings that cross the line at their normal brightness and darkens only the bright sky behind them.']},
+zh:{gnd:'渐变',edge:['硬渐变','中渐变','软渐变'],prot:'保护前景',h:['渐变滤镜','把画面的一侧压暗，通常是过亮的天空，最多 5 档。在刻度上设置级数。在画面上拖动可以移动分界线，双指旋转或拖动圆形手柄可以改变角度，点度数可以回到水平。还可以选择过渡的软硬。App 会为地面拍一张，再为天空拍一到两张较暗的，对齐后沿分界线合成，保留云的细节。快速移动的物体可能出现重影。保存为一张 HEIF 或 JPEG。可以和长曝光一起用，不能和包围一起用。'],p:['保护前景','树和楼越过分界线时保持原来的亮度，只压暗后面明亮的天空。']},
+ja:{gnd:'減光',edge:['ハード','ミディアム','ソフト'],prot:'前景を保護',h:['減光（ハーフ ND）','画面の片側、主に明るい空を最大 5 段暗くします。強さは目盛りで設定します。画面をドラッグすると境界線が動き、2 本指で回すか丸いハンドルをドラッグすると角度が変わります。角度の数字をタップすると水平に戻ります。境界のぼかし具合も選べます。地面用に 1 枚、空用に暗い写真を 1～2 枚撮り、位置を合わせて境界線に沿って合成するため、雲の細部が残ります。速く動くものは二重に写ることがあります。HEIF または JPEG 1 枚で保存します。長時間露光と併用できますが、段階露出とは併用できません。'],p:['前景を保護','境界線にかかる木や建物の明るさを保ち、後ろの明るい空だけを暗くします。']},
+ko:{gnd:'그라데',edge:['하드','미디엄','소프트'],prot:'전경 보호',h:['그라데(그라데이션 ND 필터)','화면의 한쪽, 주로 밝은 하늘을 최대 5스톱 어둡게 합니다. 세기는 눈금에서 정합니다. 화면을 끌면 경계선이 움직이고, 두 손가락으로 돌리거나 둥근 손잡이를 끌면 각도가 바뀝니다. 각도 숫자를 누르면 수평으로 돌아갑니다. 경계의 부드러운 정도도 고를 수 있습니다. 지면용 한 장과 하늘용 어두운 사진 한두 장을 찍어 위치를 맞춘 뒤 경계선을 따라 합치므로 구름의 세부가 남습니다. 빠르게 움직이는 것은 겹쳐 보일 수 있습니다. HEIF 또는 JPEG 한 장으로 저장합니다. 장노출과 함께 쓸 수 있지만 브라케팅과는 함께 쓸 수 없습니다.'],p:['전경 보호','경계선에 걸친 나무와 건물의 밝기는 그대로 두고 뒤의 밝은 하늘만 어둡게 합니다.']}};
+for(const k in GX){const g=GX[k];Object.assign(T[k],{gnd:g.gnd,edge:g.edge,prot:g.prot});T[k].H.splice(6,0,g.h,g.p)}
+const LANGS={en:['EN','English','en'],zh:['中','简体中文','zh-CN'],ja:['日','日本語','ja'],ko:['한','한국어','ko']};
+let saved={};try{saved=JSON.parse(localStorage.decisiveMoment||'{}')}catch{}
+const S={lang:LANGS[saved.lang]?saved.lang:'en',fmt:saved.fmt||'heif',timer:0,grid:saved.grid??true,sel:'s',a:null,s:null,iso:null,ev:0,wb:null,mf:null,n:0,step:1,axis:'shutter',bright:false,gnd:0,ga:0,gx:.5,gy:.45,gw:1,gp:false};
+const ZERO={ev:1,gnd:1}; // settings whose neutral value is 0, not automatic
+const GW=[.05,.22,.6];
+const isLong=()=>!!caps&&S.s!=null&&(caps.soft||S.s>caps.maxT*1.05);
+let TW=16,caps=null,st={},busy=false,counting=0,list=[],user=false,idx=-1;
+const L=()=>T[S.lang], keep=()=>{try{localStorage.decisiveMoment=JSON.stringify({lang:S.lang,fmt:S.fmt,grid:S.grid})}catch{}};
+let eng=null;const post=m=>native?native.postMessage(m):eng&&eng.post(m);
+
+// Values on the dials, in thirds of a stop
+const SH=[...[64000,50000,40000,32000,25000,20000,16000,12800,10000,8000,6400,5000,4000,3200,2500,2000,1600,1250,1000,800,640,500,400,320,250,200,160,125,100,80,60,50,40,30,25,20,15,13,10,8,6,5,4,3].map(d=>1/d),.4,.5,.6,.8,1,1.3,1.6,2];
+const IS=[25,32,40,50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,8000,10000,12800,16000,20000,25600];
+const AP=[1.6,1.8,2,2.2,2.5,2.8,3.2,3.5,4,4.5,5,5.6];
+const span=(t,a,b)=>[a,...t.filter(v=>v>a*1.03&&v<b*.97),b];
+const fA=v=>'ƒ'+(+v.toFixed(v<1.6?2:1)), fI=v=>String(Math.round(v)), fE=v=>(Math.abs(v)<.05?'0':(v>0?'+':'−')+Math.abs(v).toFixed(1));
+const fS=v=>{if(v>=.35)return +v.toFixed(1)+'s';const d=1/v,n=SH.find(x=>Math.abs(x/v-1)<.04);return '1/'+Math.round(n?1/n:d>=100?Math.round(d/10)*10:d)};
+const P={
+ a:{list:()=>caps.maxA>caps.minA*1.05?span(AP,caps.minA,caps.maxA):null,f:fA,live:()=>st.a,major:(v,i)=>i%2==0,cmp:'log'},
+ s:{list:()=>caps.sList||[...span(SH,caps.minT,caps.maxT),...[2,4,8,15,30].filter(v=>v>caps.maxT*1.5&&v<=(caps.maxLong||0))],f:fS,live:()=>st.t,major:(v,i,l)=>v>=1.5||(l.filter(x=>x<1.5).length-1-i)%3==0,cmp:'log'},
+ iso:{list:()=>caps.soft||caps.noISO?null:span(IS,caps.minISO,caps.maxISO),f:fI,live:()=>st.iso,major:(v,i)=>i%3==0,cmp:'log'},
+ ev:{list:()=>{const m=(caps.maxEV||4)*3;return Array.from({length:m*2+1},(_,i)=>(i-m)/3)},f:fE,live:()=>S.ev,major:(v,i)=>i%3==0},
+ gnd:{list:()=>caps.gnd===false?null:Array.from({length:16},(_,i)=>i/3),f:v=>v<.05?'0':'−'+v.toFixed(1),live:()=>S.gnd,major:(v,i)=>i%3==0},
+ wb:{list:()=>Array.from({length:76},(_,i)=>2500+i*100),f:v=>Math.round(v/10)*10+'K',live:()=>st.k,major:v=>v%500==0},
+ mf:{list:()=>caps.mf?Array.from({length:51},(_,i)=>i/50):null,f:v=>v<=0?L().near:v>=1?L().far:v.toFixed(2),live:()=>st.focus,major:(v,i)=>i%5==0}};
+
+function bracket(){
+ if(caps&&caps.soft&&S.n){const h=S.n>>1;return Array.from({length:S.n},(_,i)=>({ev:(i-h)*S.step}))}
+ if(!caps||!st.t||!S.n)return[];const h=S.n>>1,t=S.s??st.t,g=S.iso??st.iso??100,o=[];
+ const ct=v=>clamp(v,caps.minT,caps.maxT),cg=v=>clamp(v,caps.minISO,caps.maxISO);
+ for(let i=-h;i<=h;i++){const k=2**(i*S.step);let T,G;
+  if(S.axis=='shutter'){T=ct(t*k);G=cg(g*k*t/T)}else{G=cg(g*k);T=ct(t*k*g/G)}
+  o.push({t:T,iso:G,ev:log2(T*G/t/g)})}
+ return o}
+
+function labels(){
+ document.documentElement.lang=LANGS[S.lang][2];
+ const l=L();$('brand').textContent=document.title=l.name;$('lang').textContent=LANGS[S.lang][0];$('lang').setAttribute('aria-label',l.langN);$('help').textContent=l.help;$('gridB').textContent=l.grid;$('reset').textContent=l.reset;
+ $('fmt').textContent={heif:'HEIF',jpeg:'JPEG',raw:'RAW',rawheif:'R+H'}[S.fmt];$('timer').textContent=S.timer?S.timer+'s':'0s';
+ $('timer').setAttribute('aria-label',l.timerN);$('timer').classList.toggle('on',S.timer>0);$('gridB').classList.toggle('on',S.grid);$('grid').hidden=!S.grid;
+ $('thumb').setAttribute('aria-label',l.photos);$('shutter').setAttribute('aria-label',l.shutter);
+ $('params').innerHTML=['a','s','iso','ev','gnd','bkt','wb','mf'].map(k=>`<button data-k="${k}">${l[k]}<span></span></button>`).join('');
+ dial();show()}
+
+function show(){
+ if(!caps)return;const l=L();
+ for(const b of $('params').children){const k=b.dataset.k,p=P[k];
+  const v=k=='bkt'?(S.n?`${S.n}×${stepText()}`:l.off):k=='ev'?fE(S.ev):k=='gnd'?S.gnd<.05?l.off:P.gnd.f(S.gnd):(x=>x==null?caps.soft&&list0(k)?l.auto:'–':p.f(x))(S[k]??p.live());
+  if(b.lastChild.textContent!==v)b.lastChild.textContent=v;
+  b.classList.toggle('lock',k=='bkt'?S.n>0:ZERO[k]?S[k]!=0:S[k]!=null);b.classList.toggle('sel',k==S.sel);b.setAttribute('aria-pressed',k==S.sel)}
+ const m=S.s!=null&&S.iso!=null?'M':S.s!=null?'S':S.iso!=null?'ISO':S.a!=null?'A':'P';
+ $('mode').textContent=m;const o=st.offset;$('off').textContent=o==null?'':fE(o)+' EV';
+ $('ndl').style.left=50+clamp(o||0,-3,3)*16.5+'%';$('ndl').className=Math.abs(o||0)>.4?'off':'';
+ if($('lm')){$('lm').hidden=!isLong();$('lm').textContent=l.light[+S.bright];$('lm').classList.toggle('on',S.bright)}
+ const sh=bracket();$('shots').innerHTML=sh.map(x=>`<span><em>${fE(x.ev)}</em>${x.t?S.axis=='iso'?fI(x.iso):fS(x.t):''}</span>`).join('');
+ grad();follow()}
+const list0=k=>!!P[k].list();
+const stepText=()=>S.step<1?(S.step<.5?'⅓':'⅔'):S.step;
+
+// The filter as drawn on the picture. Photos use the same numbers.
+function grad(){
+ const on=S.gnd>=.05,ed=on&&S.sel=='gnd',f=$('frame'),w=f.clientWidth,h=f.clientHeight,a=S.ga*Math.PI/180,sx=Math.sin(a),cy=Math.cos(a);
+ $('gnd').hidden=!on||!!caps&&!!caps.gndReal;$('gl').hidden=$('gp').hidden=!ed;$('shots').hidden=ed;f.style.touchAction=ed?'none':'';
+ if(!on)return;
+ if(!$('gnd').hidden){const len=Math.abs(w*sx)+Math.abs(h*cy),c0=(S.gx-.5)*w*sx-(S.gy-.5)*h*cy,st=[];
+  for(let i=0;i<=16;i++){const u=i/16,d=u*u*(3-2*u);st.push(`rgba(0,0,0,${(1-2**(-S.gnd*d/2.2)).toFixed(3)}) ${(50+(c0+(u-.5)*GW[S.gw]*h)/len*100).toFixed(2)}%`)}
+  $('gnd').style.background=`linear-gradient(${S.ga}deg,${st.join()})`}
+ if(ed){const g=$('gl');g.style.left=S.gx*w+'px';g.style.top=S.gy*h+'px';g.style.transform=`rotate(${S.ga}deg)`;g.style.setProperty('--e',GW[S.gw]*h/2+'px');
+  const l=L();$('gpe').textContent=l.edge[S.gw];$('gpp').textContent=l.prot;$('gpp').hidden=!!caps&&!!caps.web;$('gpp').classList.toggle('on',S.gp);$('gpp').setAttribute('aria-pressed',S.gp);$('gpa').textContent=Math.round(S.ga)+'°'}}
+{const f=$('frame'),pts=new Map;let knob=false;const on=()=>S.sel=='gnd'&&S.gnd>=.05,norm=a=>((a+180)%360+360)%360-180;
+ const snap=a=>{a=norm(a);for(const q of[-180,-90,0,90,180])if(Math.abs(a-q)<2)return norm(q);return a};let raw=0;
+ f.addEventListener('pointerdown',e=>{if(!on()||e.target.closest('button,#toast'))return;e.preventDefault();pts.set(e.pointerId,[e.clientX,e.clientY]);knob=e.target.id=='gk';raw=S.ga;try{f.setPointerCapture(e.pointerId)}catch{}});
+ f.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o||!on())return;const n=[e.clientX,e.clientY],b=f.getBoundingClientRect(),cl=v=>clamp(v,0,1);
+  if(pts.size==1&&knob){raw=S.ga=Math.atan2(n[0]-b.left-S.gx*b.width,-(n[1]-b.top-S.gy*b.height))*180/Math.PI;S.ga=snap(raw)}
+  else{const k=1/pts.size;S.gx=cl(S.gx+(n[0]-o[0])*k/b.width);S.gy=cl(S.gy+(n[1]-o[1])*k/b.height);
+   if(pts.size==2){const q=[...pts].find(x=>x[0]!=e.pointerId)[1],d=norm((Math.atan2(n[1]-q[1],n[0]-q[0])-Math.atan2(o[1]-q[1],o[0]-q[0]))*180/Math.PI);raw+=d;S.ga=snap(raw)}}
+  pts.set(e.pointerId,n);send('gnd');grad()});
+ for(const t of['pointerup','pointercancel'])f.addEventListener(t,e=>{pts.delete(e.pointerId);if(!pts.size)knob=false});
+ $('gpe').onclick=()=>{S.gw=(S.gw+1)%3;send('gnd');grad()};$('gpp').onclick=()=>{S.gp=!S.gp;send('gnd');grad()};$('gpa').onclick=()=>{S.ga=0;send('gnd');grad()}}
+function dial(){
+ const d=$('dial'),l=L(),k=S.sel;list=[];idx=-1;TW=k=='s'?26:16;if(!caps){d.innerHTML='';return}
+ if(k=='bkt'){d.innerHTML=`<div id="bkt"><button data-b="n">${l.frames}<span>${S.n||l.off}</span></button><button data-b="step">${l.step}<span>${stepText()} EV</span></button>${caps.soft||caps.noISO?'':`<button data-b="axis">${l.vary}<span>${l.axis[S.axis]}</span></button>`}</div>`;return}
+ const p=P[k];list=p.list()||[];
+ if(!list.length){d.innerHTML='<div id="msg"></div>';$('msg').textContent=caps.web?l.noweb[k]:k=='a'?l.fixed(+caps.minA.toFixed(2)):l.nomf;return}
+ d.innerHTML=`<button id="auto">${k=='ev'?'0':k=='gnd'?l.off:l.auto}</button><div id="ruler" tabindex="0" role="slider" aria-label="${l[k]}"><div id="ticks">${list.map((v,i)=>p.major(v,i,list)?`<i class="m"><span>${p.f(v).replace('1/','')}</span></i>`:'<i></i>').join('')}</div></div><div id="needle"></div>${k=='s'?'<button id="lm" hidden></button>':''}`;
+ if($('lm'))$('lm').onclick=()=>{S.bright=!S.bright;send('s');show()};
+ const r=$('ruler');$('ticks').style.setProperty('--w',TW+'px');const pad=()=>$('ticks').style.padding=`0 ${r.clientWidth/2-TW/2}px`;pad();
+ user=false;
+ for(const e of['pointerdown','touchstart','wheel','keydown'])r.addEventListener(e,()=>user=true,{passive:true});
+ let still,held=false;for(const[e,v]of[['pointerdown',1],['touchstart',1],['pointerup',0],['touchend',0],['touchcancel',0]])r.addEventListener(e,()=>{held=!!v;settle()},{passive:true});
+ const settle=()=>{clearTimeout(still);still=setTimeout(()=>{if(!held&&user&&idx>=0&&Math.abs(r.scrollLeft-idx*TW)>1)r.scrollLeft=idx*TW},160)};
+ r.addEventListener('scroll',settle,{passive:true});
+ r.addEventListener('scroll',()=>{if(user)pick(clamp(Math.round(r.scrollLeft/TW),0,list.length-1))},{passive:true});
+ let x0=null,s0;r.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'){x0=e.clientX;s0=r.scrollLeft;r.setPointerCapture(e.pointerId)}});
+ r.addEventListener('pointermove',e=>{if(x0!=null)r.scrollLeft=s0+x0-e.clientX});
+ for(const e of['pointerup','pointercancel'])r.addEventListener(e,()=>x0=null);
+ r.addEventListener('keydown',e=>{const q={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(q){e.preventDefault();r.scrollLeft=(clamp(idx+q,0,list.length-1))*TW}});
+ $('auto').onclick=()=>{S[k]=ZERO[k]?0:null;user=false;idx=-1;send(k);show()};
+ follow()}
+const nearest=v=>{const g=P[S.sel].cmp=='log'?Math.log:x=>x;let b=0,m=1e9;list.forEach((x,i)=>{const d=Math.abs(g(x)-g(v));if(d<m){m=d;b=i}});return b};
+function follow(){ // automatic values move the dial by themselves
+ const r=$('ruler');if(!r||!list.length)return;const k=S.sel,a=!ZERO[k]&&S[k]==null;$('auto').classList.toggle('on',ZERO[k]?S[k]==0:a);
+ const v=S[k]??P[k].live();if(v==null)return;r.setAttribute('aria-valuetext',P[k].f(v));
+ if((a||idx<0)&&!(user&&a)){const i=nearest(v);if(i!=idx){idx=i;user=false;r.scrollLeft=i*TW}}}
+function pick(i){if(i==idx)return;idx=i;S[S.sel]=list[i];if(isLong()&&!caps.soft)S.n=0;if(S.sel=='gnd'&&S.gnd>0&&!caps.web)S.n=0;post({t:'tick'});send(S.sel);show()}
+let pend=0;function send(k){if(k=='gnd')post({t:'grad',stops:S.gnd,angle:S.ga,x:S.gx,y:S.gy,width:GW[S.gw],protect:S.gp});else if(k=='wb')post({t:'wb',v:S.wb});else if(k=='mf')post({t:'focus',v:S.mf});else if(!pend)pend=setTimeout(()=>{pend=0;post({t:'exposure',a:S.a,s:S.s,iso:S.iso,ev:S.ev,bright:S.bright})},40)}
+
+let tt;function toast(s,ms=2200){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),ms)}
+function shoot(){
+ if(counting){clearInterval(counting);counting=0;$('count').textContent='';return}
+ if(busy){post({t:'stop'});return}if(!caps)return;const go=()=>{busy=true;$('shutter').classList.add('busy');post({t:'capture',count:S.n||1,step:S.step,axis:S.axis,format:S.fmt})};
+ if(!S.timer)return go();let n=S.timer;$('count').textContent=n;
+ counting=setInterval(()=>{n--;$('count').textContent=n||'';if(!n){clearInterval(counting);counting=0;go()}},1000)}
+let denied=false;
+const ERR={'No camera':{zh:'没有找到相机',ja:'カメラが見つかりません',ko:'카메라를 찾을 수 없습니다'},
+ 'Camera unavailable':{zh:'相机暂时不可用',ja:'カメラを使用できません',ko:'카메라를 사용할 수 없습니다'},
+ 'Bracketing is not supported by this lens':{zh:'此镜头不支持包围曝光',ja:'このレンズは段階露出に対応していません',ko:'이 렌즈는 브라케팅을 지원하지 않습니다'},
+ 'RAW is not available on this lens':{zh:'此镜头不支持 RAW',ja:'このレンズは RAW に対応していません',ko:'이 렌즈는 RAW를 지원하지 않습니다'},
+ 'Photos access is off. Turn it on in Settings.':{zh:'照片权限已关闭，请在设置中打开',ja:'写真へのアクセスがオフです。設定でオンにしてください',ko:'사진 접근이 꺼져 있습니다. 설정에서 켜세요'},
+ 'The graduated filter failed':{zh:'渐变滤镜合成失败，已保存普通照片',ja:'減光の合成に失敗したため、通常の写真を保存しました',ko:'그라데 합성에 실패하여 일반 사진을 저장했습니다'},'The graduated filter is not available on this lens':{zh:'此镜头不能使用渐变滤镜',ja:'このレンズでは減光を使えません',ko:'이 렌즈에서는 그라데를 쓸 수 없습니다'},'Long exposure failed':{zh:'长曝光失败',ja:'長時間露光に失敗しました',ko:'장노출에 실패했습니다'},'Could not save':{zh:'无法保存',ja:'保存できませんでした',ko:'저장하지 못했습니다'},'No image data':{zh:'没有收到照片数据',ja:'画像データがありません',ko:'사진 데이터가 없습니다'}};
+window.LL={
+ caps(c){const first=!caps;caps=c;const inR=(k,a,b)=>{if(S[k]!=null)S[k]=clamp(S[k],a,b)};
+  if(c.maxA<=c.minA*1.05)S.a=null;else inR('a',c.minA,c.maxA);inR('s',c.minT,c.maxLong||c.maxT);inR('iso',c.minISO,c.maxISO);if(!c.mf)S.mf=null;
+  if(!c.raw&&/raw/.test(S.fmt))S.fmt='heif';
+  $('lenses').innerHTML=c.lenses.map(x=>`<button class="${x.id==c.lens?'on':''}">${x.text?x.text:x.front?'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="7" r="3.4"/><path d="M3.5 17c1-4 12-4 13 0"/></svg>':x.label+'×'}</button>`).join('');
+  [...$('lenses').children].forEach((b,i)=>{b.setAttribute('aria-label',c.lenses[i].front?L().front:c.lenses[i].label+'×');b.onclick=()=>post({t:'lens',id:c.lenses[i].id})});
+  for(const k of['s','wb','mf','gnd'])if(!first||(ZERO[k]?S[k]:S[k]!=null))send(k);labels()},
+ state(s){st=s;show();
+  const c=$('hist').getContext('2d'),h=s.hist||[],m=Math.max(1,...h.slice(1,-1));c.clearRect(0,0,192,96);
+  h.forEach((v,i)=>{c.fillStyle=(i==0||i==47)&&v>m*.6?'#ffb54a':'#e8eaed';const y=Math.min(v/m,1)*90;c.fillRect(i*4,96-y,3.4,y)});
+  const r=s.roll;$('level').hidden=!S.grid||r==null;if(r!=null){let q=((r+45)%90+90)%90-45;$('level').style.transform=`rotate(${-q}deg)`;$('level').classList.toggle('flat',Math.abs(q)<.7)}},
+ event(e){
+  if(e.kind=='shutter'){$('black').style.opacity=1;setTimeout(()=>$('black').style.opacity=0,70)}
+  if(e.kind=='progress')$('count').textContent=Math.ceil(e.left)||'';
+  if(e.kind=='ready'){$('count').textContent='';busy=false;$('shutter').classList.remove('busy')}
+  if(e.kind=='saved'){if(e.thumb)$('thumb').style.backgroundImage=`url(${e.thumb})`;toast(L().saved(e.count))}
+  if(e.kind=='error')toast(L().fail+((ERR[e.text]||{})[S.lang]||e.text),4500);
+  if(e.kind=='denied'){denied=true;toast(L().denied,1e8);$('toast').style.pointerEvents='auto'}
+  if(e.kind=='button')shoot()}};
+
+$('toast').onclick=()=>{if(denied)post({t:'settings'})};
+$('params').onclick=e=>{const b=e.target.closest('button');if(b){S.sel=b.dataset.k;dial();show()}};
+$('dial').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const nx=(a,v)=>a[(a.indexOf(v)+1)%a.length];
+ if(b.dataset.b=='n'){S.n=nx([0,3,5,7],S.n);if(S.n&&isLong()&&!caps.soft){S.s=null;send('s')}if(S.n&&S.gnd&&!caps.web){S.gnd=0;send('gnd')}}if(b.dataset.b=='step')S.step=nx([1/3,2/3,1,2],S.step);if(b.dataset.b=='axis')S.axis=nx(['shutter','iso'],S.axis);dial();show()});
+$('fmt').onclick=()=>{const a=caps&&caps.raw?['heif','jpeg','raw','rawheif']:['heif','jpeg'];S.fmt=a[(a.indexOf(S.fmt)+1)%a.length];keep();labels()};
+$('timer').onclick=()=>{S.timer={0:3,3:10,10:0}[S.timer];labels()};
+$('gridB').onclick=()=>{S.grid=!S.grid;keep();labels()};
+let onLang=()=>{};
+const setLang=k=>{S.lang=k;keep();labels();onLang()};
+$('lang').onclick=()=>{sheet(head(L().langN)+Object.entries(LANGS).map(([k,v])=>`<button class="lg${k==S.lang?' on':''}" data-l="${k}" lang="${v[2]}">${v[1]}</button>`).join(''));$('sheet').querySelectorAll('.lg').forEach(b=>b.onclick=()=>{$('sheet').hidden=true;setLang(b.dataset.l)})};
+$('reset').onclick=()=>{Object.assign(S,{a:null,s:null,iso:null,ev:0,wb:null,mf:null,n:0,gnd:0,ga:0,gx:.5,gy:.45,gw:1,gp:false});for(const k of['s','wb','mf','gnd'])send(k);dial();show()};
+$('shutter').onclick=shoot;
+$('frame').onclick=e=>{if(e.target.closest('button,#toast')||S.sel=='gnd'&&S.gnd>=.05||caps&&caps.tap===false)return;const r=$('frame').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ $('spot').style.left=x+'px';$('spot').style.top=y+'px';$('spot').classList.add('on');setTimeout(()=>$('spot').classList.remove('on'),900);
+ post({t:'point',x:x/r.width,y:y/r.height,focus:S.mf==null})};
+function sheet(h){$('sheet').innerHTML='<div>'+h+'</div>';$('sheet').hidden=false;$('sheet').scrollTop=0;$('close').onclick=()=>$('sheet').hidden=true;$('close').focus()}
+const head=t=>`<header><h1>${t}</h1><button id="close">${L().done}</button></header>`;
+$('help').onclick=()=>{const l=L();sheet(head(l.help)+'<dl>'+l.H.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+`</dl><a class="mail" href="mailto:ycappstudio@gmail.com?subject=Decisive%20Moment%20V1.2">${l.contact}</a><p>ycappstudio@gmail.com<br>${l.name.replace('&','&amp;')} V1.2<br>© 2026 YC APP STUDIO</p>`)};
+$('thumb').onclick=()=>{if(native)return post({t:'photos'});if(eng!==sim)return eng.sheet();const l=L();sheet(head(l.roll)+(sim.roll.length?`<div class="roll">${sim.roll.map(x=>`<div><img src="${x.src}" alt=""><small>${x.text}</small></div>`).join('')}</div>`:`<p>${l.none}</p>`))};
+const wide=matchMedia('(orientation:landscape) and (max-height:520px)');
+const layout=()=>{const v=$('view'),q=wide.matches?4/3:3/4,w=Math.floor(Math.min(v.clientWidth,v.clientHeight*q));$('frame').style.width=w+'px';$('frame').style.height=Math.round(w/q)+'px';const r=$('frame').getBoundingClientRect();if(native)post({t:'layout',x:r.left,y:r.top,w:r.width,h:r.height})};
+const ro=new ResizeObserver(()=>{layout();grad();if($('ruler')){idx=-1;dial()}});ro.observe($('view'));
+
+// Simulated camera, used only when the page runs in a browser
+const sim=(()=>{
+ const W=240,H=320,N=W*H,c=$('sim'),x=c.getContext('2d'),img=x.createImageData(W,H),SCENE=9.3;
+ const lens={u:{label:'0.5',a:[2.2,2.2],z:1},w:{label:'1',a:[1.48,4],z:1.25},t:{label:'4',a:[2.8,2.8],z:2.3}};
+ let gf=null,lg=0,br=false,halt=false,on=false,id='w',r={a:null,s:null,iso:null,ev:0},wb=null,mf=null,af=.35,spot=null,far,near,mask,bf,bn,bm,key='',cur={a:1.8,t:1/60,iso:100},phase=0,offset=0,hist=[],shooting=false;
+ const roll=[];
+ // Dusk harbour painted as light levels: far layer, then a sharp foreground
+ function paint(fn){const k=document.createElement('canvas');k.width=W;k.height=H;const g=k.getContext('2d');fn(g);return g.getImageData(0,0,W,H).data}
+ function toLight(d,boost){const o=new Float32Array(N*3);for(let i=0;i<N;i++)for(let j=0;j<3;j++){const v=d[i*4+j]/255;o[i*3+j]=v*v*boost(d,i*4)}return o}
+ function build(){
+  let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  const f=paint(g=>{let q=g.createLinearGradient(0,0,0,185);q.addColorStop(0,'#2c3f73');q.addColorStop(.55,'#a4688f');q.addColorStop(1,'#f0a06a');g.fillStyle=q;g.fillRect(0,0,W,190);
+   q=g.createLinearGradient(0,185,0,H);q.addColorStop(0,'#c98766');q.addColorStop(.4,'#5a4c70');q.addColorStop(1,'#1d2440');g.fillStyle=q;g.fillRect(0,185,W,H);
+   g.fillStyle='#fffffe';g.beginPath();g.arc(158,158,11,0,7);g.fill();
+   g.fillStyle='#4a3b5c';g.beginPath();g.moveTo(0,185);for(let i=0;i<=W;i+=12)g.lineTo(i,150+14*Math.sin(i/31)+9*Math.sin(i/13)+(i>110&&i<200?22:0));g.lineTo(W,185);g.fill();
+   for(let i=0;i<26;i++){const X=rnd()*W,h=10+rnd()*26;g.fillStyle='#332b45';g.fillRect(X,185-h,9,h);for(let y=0;y<h-4;y+=5)if(rnd()<.6){g.fillStyle='#ffe9b0';g.fillRect(X+2+rnd()*4,187-h+y,2,2)}}
+   for(let i=0;i<60;i++){g.fillStyle=i%3?'#d9a184':'#fff0c0';g.fillRect(148+(rnd()-.5)*(8+i*.7),188+i*2,3+rnd()*8,1)}});
+  const n=paint(g=>{g.fillStyle='#5b4034';g.fillRect(0,262,W,14);g.fillStyle='#3d2a24';g.fillRect(0,276,W,5);for(const X of[22,120,218]){g.fillStyle='#4a332a';g.fillRect(X-6,262,12,60)}
+   g.fillStyle='#b8392f';g.beginPath();g.roundRect(46,196,36,66,5);g.fill();g.fillStyle='#fff3cf';g.fillRect(52,208,24,38);g.fillStyle='#b8392f';g.fillRect(63,208,2,38);g.fillStyle='#d9594c';g.beginPath();g.moveTo(44,198);g.lineTo(64,178);g.lineTo(84,198);g.fill();g.strokeStyle='#cfd4da';g.lineWidth=2;g.beginPath();g.arc(64,176,7,3.2,6.2);g.stroke();
+   g.fillStyle='#e9e4da';g.beginPath();g.roundRect(150,236,26,26,3);g.fill();g.fillStyle='#4d7f9e';g.fillRect(150,243,26,5);g.strokeStyle='#e9e4da';g.lineWidth=4;g.beginPath();g.arc(178,248,7,-1.5,1.5);g.stroke()});
+  far=toLight(f,(d,i)=>d[i]>250&&d[i+2]>250?40:d[i]>250&&d[i+2]<200&&d[i+1]>220?5:1);
+  near=toLight(n,(d,i)=>d[i]==255&&d[i+1]>235?7:.8);mask=new Float32Array(N);for(let i=0;i<N;i++){mask[i]=n[i*4+3]/255;}}
+ function blur(src,ch,rad){let a=src;rad=Math.round(rad);if(rad<1)return src;const w=2*rad+1;
+  for(let p=0;p<2;p++){let o=new Float32Array(a.length);for(let y=0;y<H;y++)for(let k=0;k<ch;k++){let s=0;for(let i=-rad;i<=rad;i++)s+=a[(y*W+clamp(i,0,W-1))*ch+k];for(let X=0;X<W;X++){o[(y*W+X)*ch+k]=s/w;s+=a[(y*W+Math.min(X+rad+1,W-1))*ch+k]-a[(y*W+Math.max(X-rad,0))*ch+k]}}
+   a=o;o=new Float32Array(a.length);for(let X=0;X<W;X++)for(let k=0;k<ch;k++){let s=0;for(let i=-rad;i<=rad;i++)s+=a[(clamp(i,0,H-1)*W+X)*ch+k];for(let y=0;y<H;y++){o[(y*W+X)*ch+k]=s/w;s+=a[(Math.min(y+rad+1,H-1)*W+X)*ch+k]-a[(Math.max(y-rad,0)*W+X)*ch+k]}}a=o}
+  return a}
+ const evOf=q=>log2(q.t*q.iso/100/q.a/q.a)+SCENE;
+ function auto(){const L=lens[id];let a=r.a??L.a[0],t=r.s,g=r.iso;const need=2**(r.ev-SCENE)*100*a*a; // t*iso
+  if(L.a[1]>L.a[0]&&r.a==null)a=1.8;const want=2**(r.ev-SCENE)*100*a*a;
+  if(t==null&&g==null){t=clamp(want/50,1/8000,1/60);g=clamp(want/t,50,6400);t=clamp(want/g,1/8000,.25)}else if(t==null)t=clamp(want/g,1/8000,.25);else if(g==null)g=clamp(want/t,50,6400);
+  return{a,t,iso:g}}
+ function render(q){
+  const foc=mf??af,z=lens[id].z,k=6/q.a/(id=='w'?1:2.2),b1=k*Math.abs(1-foc)*2.1,b2=k*Math.abs(.35-foc)*2.6,nk=[Math.round(b1),Math.round(b2)].join();
+  if(nk!=key){key=nk;bf=blur(far,3,b1);const pre=near.slice();bn=blur(pre,3,b2);bm=blur(mask,1,b2)}
+  const g=2**evOf(q)*.62,noise=.0016*Math.sqrt(q.iso/50),d=img.data,kk=(wb??5200)/5200,wr=Math.pow(kk,.55),wbz=Math.pow(kk,-.75),h=new Array(48).fill(0);
+  // Ferry lights move, so long shutter times draw trails
+  const lights=new Float32Array(N),len=Math.max(1,Math.round(q.t*110));
+  for(const[o,y,v]of[[0,196,1],[14,192,1],[28,196,1]])for(let s=0;s<len;s++){const X=Math.floor(((phase+o-s)%(W+60)+W+60)%(W+60))-30;for(let u=0;u<2;u++)for(let w=0;w<2;w++)if(X+u>=0&&X+u<W)lights[(y+w)*W+X+u]+=9*v/len*Math.min(len,3)}
+  const ga=gf&&gf.stops>.05?gf:null,ax=ga&&Math.sin(ga.angle*Math.PI/180),ay=ga&&Math.cos(ga.angle*Math.PI/180),zz=lens[id].z,g0=g;
+  for(let i=0;i<N;i++){let g=g0;if(ga){const u=((i%W+.5)/W-.5)*zz+.5,v=(((i/W|0)+.5)/H-.5)*zz+.5,t=clamp(((u-ga.x)*.75*ax-(v-ga.y)*ay)/ga.width+.5,0,1);g*=2**(-ga.stops*t*t*(3-2*t)*(ga.protect?1-bm[i]:1))}
+   const m=bm[i],e=(1-m)*lights[i],nz=(Math.random()+Math.random()-1)*noise*4;
+   const R=(bf[i*3]*(1-m)+bn[i*3]+e)*g*wr+nz,G=(bf[i*3+1]*(1-m)+bn[i*3+1]+e*.85)*g+nz,B=(bf[i*3+2]*(1-m)+bn[i*3+2]+e*.5)*g*wbz+nz;
+   const f=v=>v<=0?0:255*Math.min(1,Math.pow(v/(1+v*.12),.4545));
+   const a=d[i*4]=f(R),b=d[i*4+1]=f(G),l=d[i*4+2]=f(B);d[i*4+3]=255;if(i%7==0)h[Math.min(47,(a*.3+b*.59+l*.11)*48/256|0)]++}
+  x.putImageData(img,0,0);hist=h;c.style.transform=`scale(${z})`}
+ function loop(){if(!on)return;cur=auto();phase=(performance.now()/1000*22)%(W+60);offset=evOf(cur)-r.ev+(lg&&br?log2(lg*(r.iso??Math.max(50,cur.t*cur.iso/lg))/(cur.t*cur.iso)):0);if(!shooting){render(cur);LL.state({iso:cur.iso,t:cur.t,a:cur.a,focus:mf??af,k:wb??5200,offset,hist,roll:null})}setTimeout(loop,90)}
+ function capsNow(){const a=lens[id].a;LL.caps({lenses:Object.entries(lens).map(([k,v])=>({id:k,label:v.label})),lens:id,minISO:50,maxISO:6400,minT:1/8000,maxT:1,maxLong:30,gndReal:true,minA:a[0],maxA:a[1],mf:id!='u',raw:true})}
+ async function capture(){shooting=true;let L1=null;if(lg){const P=cur.t*cur.iso;L1={t:lg,iso:br?(r.iso??Math.max(50,P/lg)):P/lg,ev:0};halt=false;for(let i=0;i<15&&!halt;i++){LL.event({kind:'progress',left:lg*(1-i/15)});render({a:cur.a,t:lg*(i+1)/15,iso:br?L1.iso:P/(lg*(i+1)/15)});await new Promise(k=>setTimeout(k,110))}}const seq=L1?[L1]:S.n?bracket():[{t:cur.t,iso:cur.iso,ev:0}],a=cur.a;for(const q of seq){LL.event({kind:'shutter'});render({a,t:q.t,iso:q.iso});const src=c.toDataURL('image/jpeg',.8);roll.unshift({src,text:`${fA(a)} · ${fS(q.t)} ${L1?'· '+T[S.lang].light[+br]:'· ISO '+fI(q.iso)}${S.n&&!L1?' · '+fE(q.ev)+' EV':''}`});await new Promise(k=>setTimeout(k,220))}
+  roll.length=Math.min(roll.length,24);shooting=false;LL.event({kind:'saved',count:seq.length,thumb:roll[0].src});LL.event({kind:'ready'})}
+ return{roll,stop(){on=false;c.hidden=true},start(){if(on)return;on=true;eng=sim;document.body.classList.add('demo');c.hidden=false;if(!far)build();capsNow();loop();toast(L().demo,4000)},
+  post(m){if(m.t=='exposure'){lg=m.s>1.05?m.s:0;r={a:m.a,s:lg?null:m.s,iso:m.iso,ev:m.ev};br=m.bright};if(m.t=='grad')gf=m;if(m.t=='wb')wb=m.v;if(m.t=='focus')mf=m.v;if(m.t=='lens'&&!shooting){id=m.id;key='';capsNow()}if(m.t=='stop')halt=true;if(m.t=='capture'&&!shooting)capture();if(m.t=='point'&&m.focus)af=m.y>.55?.35:1}}})();
+
+labels();layout();
+/*BOOT*/if(native)post({t:'ready'});else sim.start();/*END*/
+}
+</script>
+</body>
+</html>

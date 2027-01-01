@@ -1,0 +1,4 @@
+CFBundleDisplayName = "决定性瞬间";
+NSCameraUsageDescription = "需要使用相机来拍照。";
+NSPhotoLibraryAddUsageDescription = "需要把照片保存到相册。";
+NSMotionUsageDescription = "需要使用动作传感器来显示水平仪。";
