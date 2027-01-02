@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="YC APP STUDIO">
-<meta name="description" content="免费在线化学工具：MolStudio 分子结构绘制、3D 构象、NMR/FTIR 预测，ChemDraw / Chem3D 替代，专长硅氧烷/PDMS；MolSight FTIR 红外光谱查看、基线校正、叠加、峰标注、谱库检索。免安装、离线可用。 Free online chemistry tools by YC APP STUDIO: MolStudio molecule structure editor with 3D conformers and NMR/FTIR prediction (a ChemDraw & Chem3D alternative, strong on siloxanes/PDMS); MolSight FTIR spectrum viewer with baseline correction, overlay, peak labeling and library search. No install, works offline.">
+<meta name="description" content="免费在线化学工具：MolStudio 分子结构绘制、3D 构象、NMR/FTIR 预测，ChemDraw / Chem3D 替代；MolSight FTIR 红外光谱查看、基线校正、叠加、峰标注、谱库检索。免安装、离线可用。 Free online chemistry tools by YC APP STUDIO: MolStudio molecule structure editor with 3D conformers and NMR/FTIR prediction (a ChemDraw & Chem3D alternative); MolSight FTIR spectrum viewer with baseline correction, overlay, peak labeling and library search. No install, works offline.">
 <title>YC APP STUDIO — 在线分子结构绘制 & FTIR 光谱工具 | Online Molecule Editor & FTIR Viewer</title>
-<meta name="keywords" content="在线分子结构绘制,在线画分子,化学结构绘制,SMILES转结构,ChemDraw替代,Chem3D,3D构象,分子建模,硅氧烷,PDMS,NMR预测,FTIR预测,FTIR光谱查看,红外光谱分析,红外光谱在线,峰标注,谱库检索,molecule editor,draw chemical structure online,chemical structure drawing,SMILES,ChemDraw alternative,Chem3D,3D conformer,molecular modeling,siloxane,PDMS,FTIR viewer,infrared spectrum,IR spectrum,spectroscopy,YC APP STUDIO">
+<meta name="keywords" content="在线分子结构绘制,在线画分子,化学结构绘制,SMILES转结构,ChemDraw替代,Chem3D,3D构象,分子建模,NMR预测,FTIR预测,FTIR光谱查看,红外光谱分析,红外光谱在线,峰标注,谱库检索,molecule editor,draw chemical structure online,chemical structure drawing,SMILES,ChemDraw alternative,Chem3D,3D conformer,molecular modeling,FTIR viewer,infrared spectrum,IR spectrum,spectroscopy,YC APP STUDIO">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#e02424">
@@ -238,7 +238,7 @@ img{display:block}
 const T={
  en:{langLbl:"English",tag:"Original Apps. Real Solutions. Better Living.",
    nav:{home:"Home",apps:"Apps",about:"About",news:"News",support:"Support"},contact:"Contact Us",
-   cats:{research:"Research",productivity:"Productivity",design:"Design",health:"Health",leisure:"Leisure",daily:"Daily",education:"Learning"},
+   cats:{research:"Research",productivity:"Productivity",design:"Design",health:"Health",leisure:"Leisure",daily:"Daily"},
    featured:"Featured Apps",featuredSub:"New original apps for work, study, creation and everyday life.",
    launch:"Open",stay:"Stay tuned",search:"Search apps…",noApps:"No apps in this category yet — stay tuned.",
    filter:"Filter",launched:"launched",badgeNew:"NEW",badgeUp:"UPDATE",
@@ -255,7 +255,7 @@ const T={
    newsTitle:"News"},
  zh:{langLbl:"简体中文",tag:"原创应用 · 解决实际问题 · 创造美好生活",
    nav:{home:"首页",apps:"应用工具",about:"关于我们",news:"动态资讯",support:"支持与帮助"},contact:"联系我们",
-   cats:{research:"科研工具",productivity:"生产力工具",design:"创意设计",health:"健康生活",leisure:"娱乐休闲",daily:"日常应用",education:"学习教育"},
+   cats:{research:"科研工具",productivity:"生产力工具",design:"创意设计",health:"健康生活",leisure:"娱乐休闲",daily:"日常应用"},
    featured:"精选应用",featuredSub:"不断推出原创应用，满足工作、学习、创作与生活的多样需求。",
    launch:"打开",stay:"敬请期待",search:"搜索应用…",noApps:"该分类暂无应用，敬请期待。",
    filter:"筛选",launched:"上架",badgeNew:"上架",badgeUp:"更新",
@@ -272,7 +272,7 @@ const T={
    newsTitle:"动态资讯"},
  ja:{langLbl:"日本語",tag:"オリジナルアプリ。課題を解決。暮らしをもっと豊かに。",
    nav:{home:"ホーム",apps:"アプリ",about:"概要",news:"ニュース",support:"サポート"},contact:"お問い合わせ",
-   cats:{research:"研究",productivity:"生産性",design:"デザイン",health:"健康",leisure:"娯楽",daily:"日常",education:"学習"},
+   cats:{research:"研究",productivity:"生産性",design:"デザイン",health:"健康",leisure:"娯楽",daily:"日常"},
    featured:"注目のアプリ",featuredSub:"仕事・学習・創作・暮らしに役立つオリジナルアプリを続々公開。",
    launch:"開く",stay:"お楽しみに",search:"アプリを検索…",noApps:"このカテゴリのアプリは準備中です。",
    filter:"フィルター",launched:"公開",badgeNew:"NEW",badgeUp:"更新",
@@ -295,10 +295,9 @@ const IC={
  design:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.7 0-1.3-1.2-1.6-1.2-2.8 0-.8.7-1.5 1.5-1.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3Z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg>',
  health:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6a5 5 0 0 0-8.8-3.2A5 5 0 0 0 3.2 8.6c0 4.2 5.4 8 8.8 10.4 3.4-2.4 8.8-6.2 8.8-10.4Z"/><path d="M3.8 12.5H9l1.6-3 2 5 1.3-2.5h5.3"/></svg>',
  leisure:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18.5" cy="14" r="1"/></svg>',
- daily:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>',
- education:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C10 4.5 6.5 4.3 4 5v13c2.5-.7 6-.5 8 1 2-1.5 5.5-1.7 8-1V5c-2.5-.7-6-.5-8 1Z"/><path d="M12 6v14"/></svg>'
+ daily:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>'
 };
-const CATKEYS=[['research','blue'],['productivity','blue'],['design','red'],['health','red'],['leisure','blue'],['daily','blue'],['education','red']];
+const CATKEYS=[['research','blue'],['productivity','blue'],['design','red'],['health','red'],['leisure','blue'],['daily','blue']];
 
 // ===== APP registry =====
 // To add an app: add an entry with cat (one of the CATKEYS) + added date (YYYY-MM-DD).
@@ -307,9 +306,9 @@ const APPS=[
  {ic:"assets/icon-molstudio.png",href:"./molstudio/",cat:"research",added:"2026-12-01",
   updates:[{date:"2026-12-02",note:{en:"Added My Library — save your structures to local disk",zh:"新增「我的结构库」，可将结构保存到本地硬盘",ja:"「マイライブラリ」を追加（構造をディスクに保存）"}}],
   t:{en:"MolStudio",zh:"MolStudio",ja:"MolStudio"},
-  d:{en:"2D structure drawing, 3D conformers, force-field minimization, conformer search and NMR/FTIR prediction. A ChemDraw & Chem3D combo, strong on siloxanes/PDMS.",
-     zh:"2D 结构绘制、3D 构象、力场最小化、构象搜索和 NMR/FTIR 预测。ChemDraw 与 Chem3D 合体，专长硅氧烷/PDMS。",
-     ja:"2D 構造描画、3D 配座、力場最小化、配座探索、NMR/FTIR 予測。ChemDraw と Chem3D の融合で、シロキサン/PDMS に強い。"},
+  d:{en:"2D structure drawing, 3D conformers, force-field minimization, conformer search and NMR/FTIR prediction. A ChemDraw & Chem3D combo.",
+     zh:"2D 结构绘制、3D 构象、力场最小化、构象搜索和 NMR/FTIR 预测。ChemDraw 与 Chem3D 合体。",
+     ja:"2D 構造描画、3D 配座、力場最小化、配座探索、NMR/FTIR 予測。ChemDraw と Chem3D の融合。"},
   tags:{en:["Chemistry","2D/3D","Force field"],zh:["化学","2D/3D","力场"],ja:["化学","2D/3D","力場"]}},
  {ic:"assets/icon-ftir.png",href:"./ftir/",cat:"research",added:"2026-12-02",
   t:{en:"MolSight",zh:"MolSight",ja:"MolSight"},
@@ -317,31 +316,6 @@ const APPS=[
      zh:"FTIR 谱图查看、基线校正、叠加、峰标注与化合物库检索。",
      ja:"FTIR スペクトルの表示、ベースライン補正、重ね合わせ、ピーク表示、化合物ライブラリ検索。"},
   tags:{en:["Spectroscopy","FTIR"],zh:["光谱","FTIR"],ja:["分光","FTIR"]}},
- {ic:"assets/icon-tangsong.png",href:"./tang-song-poems/",cat:"education",added:"2026-12-31",
-  updates:[{date:"2026-12-31",note:{en:"New app: learn Tang & Song poems — tap to learn, read by the paintings, recite aloud",zh:"新应用：唐诗宋词学习——点字讲解、看画读诗、朗读背诵",ja:"新アプリ：唐詩宋詞の学習——タップ解説・絵で読む・朗読暗唱"}}],
-  t:{en:"Tang & Song Poems",zh:"唐诗宋词",ja:"唐詩宋詞"},
-  d:{en:"Learn classical Chinese poetry: tap any character for its meaning, word and line; a hand-painted long scroll, read-aloud, recitation, search by mood or scene. Junior and Scholar editions.",
-     zh:"学习唐诗宋词：点一个字就讲这个字、这个词和整句；手绘长卷、朗读背诵、按心情题材检索。含少儿版与进阶版。",
-     ja:"唐詩宋詞を学ぶ：文字をタップして字・語・句を解説、手描きの長巻、朗読・暗唱、心情や情景で検索。少児版と進階版。"},
-  tags:{en:["Chinese","For kids","Poetry"],zh:["中文","儿童","诗词"],ja:["中国語","子ども","詩詞"]}},
- {ic:"assets/icon-lightshade.png",href:"./lightshade/",cat:"design",added:"2026-12-31",
-  t:{en:"Light & Shade",zh:"光影 Light & Shade",ja:"Light & Shade"},
-  d:{en:"Photo editor for your phone: AI object removal with background fill, sky replacement, detail enhancement, old photo repair, presets, overlays, curves, HSL, art styles, doodles, collage, posters, batch editing, AI portrait, cutout and ID photos. Photos stay on your device.",
-     zh:"手机修图：智能消除并自动补全背景、换天空、画质增强、老照片修复、扩图、预设、光效叠加、曲线、分色、智能人像、抠图、证件照、艺术风格、拼图、海报与批量修图。照片只留在本机。",
-     ja:"スマホ向け写真編集：AI で不要物を消して背景を補完、空の置き換え、高画質化、古い写真の修復、プリセット、光の重ね合わせ、カーブ、アート風、落書き、コラージュ、ポスター、一括編集、AI 人物補正、切り抜き、証明写真。写真は端末内で処理。"},
-  tags:{en:["Photo","AI erase"],zh:["修图","智能消除"],ja:["写真","AI 消去"]}},
- {ic:"assets/icon-lightmotion.png",href:"./lightmotion/",cat:"design",added:"2026-12-31",
-  t:{en:"Light & Motion",zh:"流影 Light & Motion",ja:"Light & Motion"},
-  d:{en:"Video editor for your phone: multi-track cutting, speed curves, transitions, effects, filters, text, captions, stickers, picture in picture, masks, green screen, keyframes, music and beat matching. Exports up to 4K without a watermark. Videos stay on your device.",
-     zh:"手机剪视频：多轨剪辑、曲线变速、转场、特效、滤镜、花字、字幕、贴纸、画中画、蒙版、绿幕抠像、关键帧、配乐与自动踩点，最高导出 4K，无水印。视频只留在本机。",
-     ja:"スマホ向け動画編集：マルチトラック編集、速度カーブ、トランジション、エフェクト、フィルター、文字、字幕、ステッカー、ピクチャインピクチャ、マスク、グリーンバック、キーフレーム、音楽とビート合わせ。最大 4K、透かしなしで書き出し。動画は端末内で処理。"},
-  tags:{en:["Video","Editing"],zh:["视频","剪辑"],ja:["動画","編集"]}},
- {ic:"assets/icon-decisivemoment.png",href:"./decisivemoment/",cat:"design",added:"2026-12-31",
-  t:{en:"Decisive Moment",zh:"决定性瞬间 Decisive Moment",ja:"決定的瞬間 Decisive Moment"},
-  d:{en:"Full manual camera for your phone: long exposure up to 30 seconds, graduated filter, exposure compensation, bracketing, white balance, timer, grid and live histogram. Sets real shutter speed and ISO where the browser allows it. Photos stay on your device.",
-     zh:"手机全手动相机：最长 30 秒长曝光、渐变滤镜、曝光量、包围曝光、白平衡、定时、网格与实时直方图。浏览器支持时可直接控制快门和感光度。照片只留在本机。",
-     ja:"スマホ向けフルマニュアルカメラ：最長 30 秒の長時間露光、ハーフ ND、露出補正、段階露出、色温度、タイマー、グリッド、リアルタイムのヒストグラム。ブラウザーが対応していればシャッターと感度も直接設定。写真は端末内に保存。"},
-  tags:{en:["Photo","Manual camera"],zh:["摄影","手动相机"],ja:["写真","マニュアル撮影"]}},
  {ic:"➕",href:"#",soon:true,
   t:{en:"More apps coming soon",zh:"更多应用 即将推出",ja:"さらにアプリを準備中"},
   d:{en:"Stay tuned for more original apps — exploring new possibilities together.",
