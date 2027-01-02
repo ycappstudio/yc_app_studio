@@ -1,4 +1,0 @@
-CFBundleDisplayName = "Decisive Moment";
-NSCameraUsageDescription = "Decisive Moment uses the camera to take photos.";
-NSPhotoLibraryAddUsageDescription = "Decisive Moment saves your photos to your library.";
-NSMotionUsageDescription = "Decisive Moment uses motion to show the level.";

@@ -1,4 +1,0 @@
-CFBundleDisplayName = "決定的瞬間";
-NSCameraUsageDescription = "写真を撮るためにカメラを使います。";
-NSPhotoLibraryAddUsageDescription = "撮った写真を写真ライブラリに保存します。";
-NSMotionUsageDescription = "水準器を表示するためにモーションセンサーを使います。";
