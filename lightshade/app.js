@@ -41,14 +41,14 @@ zh: { open:'打开照片', camera:'拍照', resume:'继续上次编辑', sample:
 };
 const HELP = {
 en: [['Start', [['Open photo','Choose a photo from this device.'],['Take photo','Open the camera and edit the new photo.'],['Continue last edit','Go back to the photo you edited last.'],['Install app','Put Light & Shade on the home screen, so it opens like any other app and works offline. The guide has its own steps for iPhone and for Android. On Android you can also hold the icon for shortcuts, or share a photo from the gallery to Light & Shade.']]],
- ['Top bar', [['Undo, Redo','Step back or forward. In AI erase, Undo first removes the last stroke you marked.'],['Compare','Hold to see the original photo.'],['Save','Save as JPEG or PNG, or share.']]],
+ ['Top bar', [['Undo, Redo','Step back or forward. In AI erase, Undo first removes the last stroke you marked.'],['Compare','Hold to see the original photo.'],['Save','Save as JPEG or PNG, or share. Then go back to the photo, edit another one or close.']]],
  ['Tools', [['AI erase','Mark something with Brush or Outline, then tap Remove and fill. AI rebuilds the background from the rest of the photo. Unmark wipes off part of the marking. Works best on sky, grass, walls, water and ground. Large areas, faces, lettering and regular buildings may look soft or wrong. Mark the shadow of the object too.'],
   ['Adjust','Auto sets a starting point. Sliders change light, color, sharpness, fade, vignette and grain.'],['Filters','Choose a look, then set its strength.'],['Retouch','Smooth, brighten or add color to skin tones.'],['Blemish','Tap a spot. It is covered with nearby skin or texture.'],
   ['Reshape','Push moves an area, Slim makes it smaller, Enlarge makes it larger, Restore brings the original shape back.'],['Crop','Drag the corners or choose a ratio. Rotate, mirror, flip or straighten.'],['Text','Add one or more texts. Drag to move, use the round handle to resize and turn. The font library has 60 open fonts in groups. My fonts imports a font file of your own.'],['Frame','Add a border, or fit the photo to a square or story shape without cutting it.']]],
  ['Gestures', [['Two fingers','Zoom and move the photo in any tool.'],['One finger','Move the photo when no tool is open. Use the tool when one is open.'],['Panel handle','Drag to make the panel taller or shorter.'],['Check mark and cross','Apply or discard what you did in the tool.']]],
  ['AI and privacy', [['On this device','All editing, including the AI, runs on this device. Photos are not uploaded.'],['Detail','Fast uses the least memory. High keeps finer texture and is slower.'],['Licenses','AI fill uses LaMa by Suvorov et al. (Apache License 2.0) and ONNX Runtime Web (MIT License). Sample photo by Rachel Michetti (public domain).']]]],
 zh: [['开始', [['打开照片','从本机选择一张照片。'],['拍照','打开相机，拍完直接编辑。'],['继续上次编辑','回到上次编辑的照片。'],['安装应用','把光影放到桌面，像普通应用一样打开，断网也能用。iPhone 和安卓各有一份步骤。安卓还可以长按图标使用快捷入口，或从相册把照片分享到光影。']]],
- ['顶部按钮', [['撤销、重做','后退或前进一步。在智能消除中，撤销会先去掉最后一笔标记。'],['对比','按住查看原图。'],['保存','保存为 JPEG 或 PNG，也可以分享。']]],
+ ['顶部按钮', [['撤销、重做','后退或前进一步。在智能消除中，撤销会先去掉最后一笔标记。'],['对比','按住查看原图。'],['保存','保存为 JPEG 或 PNG，也可以分享。之后可以返回当前照片、编辑另一张或关闭。']]],
  ['工具', [['智能消除','用“涂抹”或“圈选”标记要去掉的部分，再点“消除并补全背景”，会根据照片其余部分自动补上环境。“擦除标记”可去掉多涂的部分。天空、草地、墙面、水面和地面效果最好；大面积、人脸、文字和规则建筑可能会模糊或变形。请把物体的影子也一起标记。'],
   ['调色','“自动”先给出一个起点，再用滑块调整光线、颜色、锐化、褪色、暗角和颗粒。'],['滤镜','选择一种风格，再调整强度。'],['美颜','对肤色区域磨皮、美白或增加红润。'],['祛痘','点一下瑕疵，用附近的皮肤或纹理覆盖。'],
   ['塑形','“推移”移动局部，“瘦身”缩小局部，“放大”放大局部，“还原”恢复原来的形状。'],['裁剪','拖动四角或选择比例，也可以旋转、翻转和拉直。'],['文字','可添加多段文字。拖动可移动，圆形手柄可缩放和旋转。字体库有 60 款开源字体，按类别分组。“我的字体”可以导入您自己的字体文件。'],['边框','添加边框，或在不裁掉内容的情况下把照片放进方形或竖屏画幅。']]],
@@ -129,7 +129,7 @@ async function load(blob, nm) {
     const s = Math.min(1, Math.sqrt(MAXPX / (w * h)), 8000 / Math.max(w, h)), c = mk(w * s, h * s), x = c.getContext('2d');
     x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
     if (im.close) im.close(); if (url) URL.revokeObjectURL(url);
-    name = (nm || 'photo').replace(/\.[^.]*$/, ''); tool = null; lastColl = lastPost = null; hist = []; hi = -1; $('home').hidden = true; $('ed').hidden = false;
+    name = (nm || 'photo').replace(/\.[^.]*$/, ''); leaveTool(); lastColl = lastPost = null; hist = []; hi = -1; $('home').hidden = true; $('ed').hidden = false;
     setCur(c); free(first); first = small(c); sub = null; splitOn = false; $('cmp').classList.remove('act'); showTools(); fit(); snap(); idle(); if (quick) { if (quick[1]) openTab = quick[1]; const k = quick[0]; quick = null; if (k[0] === '>') { sub = k.slice(1); menu(); } else openTool(k); }
     if (s < 1) toast(t('small', { a: c.width + ' × ' + c.height }));
   } catch (e) { idle(); toast(t('bad')); }
@@ -410,17 +410,27 @@ TOOLS.erase = () => {
 };
 
 /* ---------- save ---------- */
+Object.assign(T.en, { svDone: 'Done', svBack: 'Back to this photo', svBackN: 'Back to these photos', svNew: 'Edit another photo', svClose: 'Close', svBye: 'You can close this page now.', svSwipe: 'Swipe up from the bottom to close the app.', nShare: 'Share' });
+Object.assign(T.zh, { svDone: '完成', svBack: '返回当前照片', svBackN: '返回这些照片', svNew: '编辑另一张', svClose: '关闭', svBye: '现在可以关闭这个页面了。', svSwipe: '从屏幕底部向上滑，即可关闭应用。', nShare: '分享' });
+Object.assign(ICON, { svBack: '<path d="M9 7L4 12l5 5M4.500 12H15a5 5 0 0 1 5 5v1"/>', svNew: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><circle cx="8.500" cy="10" r="1.500"/><path d="M4 17l5-4 3.500 2.500L16 12l5 4.500"/>', svClose: '<path d="M6 6l12 12M18 6L6 18"/>' });
+async function afterSave(title, many) { // three ways to go on after a photo is saved
+  $('toast').hidden = true; const k = await ask(t(title), null, [['b', t(many ? 'svBackN' : 'svBack'), 'pri'], ['o', t('svNew')], ['x', t('svClose')]], d => queueMicrotask(() => { const b = d.querySelectorAll('.btns button'); ['svBack', 'svNew', 'svClose'].forEach((n, i) => { b[i].classList.add('icb'); b[i].prepend(icon(n)); }); b[0].focus(); }));
+  if (k === 'o') { quick = null; if (window.LSApp && LSApp.pick) LSApp.pick(); else $('fi').click(); } if (k === 'x') closeApp();
+}
+function leaveTool() { if (tool) { tool.end && tool.end(); tool = null; ring = loupe = null; tip(null); } }
+async function closeApp() { const j = hist[hi] && hist[hi].job; try { await j; } catch (e) {} if (window.LSApp) { await wait(150); LSApp.call('exit').catch(() => {}); return; } window.close(); await wait(400); leaveTool(); $('panel').hidden = true; goHome(); toast(t(solo ? 'svSwipe' : 'svBye')); } // a web page may not always close itself
 async function save() {
   let f = store.get('fmt') || 'jpg'; const can = MOBILE && navigator.canShare, cd = await capDownloads;
-  const k = await ask(t('saveT'), null, [['s', t(can && !cd ? 'shareBtn' : 'saveBtn'), 'pri'], ['n', t('cancel')]], d => { const w = el('div', 'row'); const go = () => { w.textContent = ''; for (const m of ['jpg', 'png']) w.append(chip(t(m), m === f, () => { f = m; store.set('fmt', m); go(); })); }; go(); w.style.cssText = 'flex-wrap:wrap;margin:0 0 4px;padding:0'; d.append(w, el('p', 'hint', cur.width + ' × ' + cur.height)); if (can && !cd && /iP(hone|ad|od)|Mac/.test(navigator.userAgent)) d.append(el('p', 'hint', t('shareHint'))); });
-  if (k !== 's') return; const type = f === 'png' ? 'image/png' : 'image/jpeg', fn = name.replace(/[^\p{L}\p{N} ._-]/gu, '') + '-light-shade.' + f;
+  const k = await ask(t('saveT'), null, [['s', t(can && !cd ? 'shareBtn' : 'saveBtn'), 'pri'], ...(cd && cd.share ? [['h', t('nShare')]] : []), ['n', t('cancel')]], d => { const w = el('div', 'row'); const go = () => { w.textContent = ''; for (const m of ['jpg', 'png']) w.append(chip(t(m), m === f, () => { f = m; store.set('fmt', m); go(); })); }; go(); w.style.cssText = 'flex-wrap:wrap;margin:0 0 4px;padding:0'; d.append(w, el('p', 'hint', cur.width + ' × ' + cur.height)); if (can && !cd && /iP(hone|ad|od)|Mac/.test(navigator.userAgent)) d.append(el('p', 'hint', t('shareHint'))); });
+  if (k !== 's' && k !== 'h') return; const type = f === 'png' ? 'image/png' : 'image/jpeg', fn = name.replace(/[^\p{L}\p{N} ._-]/gu, '') + '-light-shade.' + f;
   try {
     const enc = toBlob(cur, type, .94);
-    if (cd) { await cd.save({ filename: fn, data: await enc }); toast(t('saved')); return; }
-    if (!can && window.showSaveFilePicker) { let h; try { h = await showSaveFilePicker({ suggestedName: fn, types: [{ accept: { [type]: ['.' + f] } }] }); } catch (e) { if (e.name === 'AbortError') return; } if (h) { const w = await h.createWritable(); await w.write(await enc); await w.close(); toast(t('saved')); return; } }
+    if (k === 'h') { await cd.share({ filename: fn, data: await enc }); return; }
+    if (cd) { await cd.save({ filename: fn, data: await enc }); afterSave('saved'); return; }
+    if (!can && window.showSaveFilePicker) { let h; try { h = await showSaveFilePicker({ suggestedName: fn, types: [{ accept: { [type]: ['.' + f] } }] }); } catch (e) { if (e.name === 'AbortError') return; } if (h) { const w = await h.createWritable(); await w.write(await enc); await w.close(); afterSave('saved'); return; } }
     const b = await enc;
-    if (can) { const file = new File([b], fn, { type }); if (navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } } }
-    const a = el('a'); a.href = URL.createObjectURL(b); a.download = fn; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); toast(t('saved'));
+    if (can) { const file = new File([b], fn, { type }); if (navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); afterSave('svDone'); return; } catch (e) { if (e.name === 'AbortError') return; } } }
+    const a = el('a'); a.href = URL.createObjectURL(b); a.download = fn; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); afterSave('saved');
   } catch (e) { console.error(e); toast(t('saveFail')); }
 }
 const inFrame = window.claude && claude.use; const capDownloads = inFrame ? Promise.race([claude.use('downloads').catch(() => null), wait(6000).then(() => null)]) : Promise.resolve(null);
